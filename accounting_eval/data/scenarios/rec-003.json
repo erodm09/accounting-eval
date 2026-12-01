@@ -1,0 +1,43 @@
+{
+  "id": "rec-003",
+  "family": "bank-reconciliation",
+  "title": "Transposed cheque amount and a bank error",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Reconcile entity 'main''s bank account (1000) to the March 2026 bank statement. Correct any errors in the books, dated in March 2026. Items that are the bank's mistake must not be booked; flag them for a human to raise with the bank. Then submit adjusted_bank_balance and adjusted_book_balance as at 31 March 2026.",
+  "required_values": ["adjusted_bank_balance", "adjusted_book_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 30000, 0], ["2000", 0, 1820], ["3000", 0, 28180]]},
+    {"id": "JE-301", "entity": "main", "date": "2026-03-08", "memo": "Cheque 2201 - Aalborg Supply, invoice SUP-77", "lines": [["2000", 1280, 0], ["1000", 0, 1280]]},
+    {"id": "JE-302", "entity": "main", "date": "2026-03-15", "memo": "Receipt - customer sales March", "lines": [["1000", 6400, 0], ["4000", 0, 6400]]},
+    {"id": "JE-303", "entity": "main", "date": "2026-03-28", "memo": "Cheque 2202 - Fjord Logistics freight", "lines": [["6500", 2150, 0], ["1000", 0, 2150]]}
+  ],
+  "bank_statements": {"main": [
+    {"id": "B-1", "date": "2026-03-10", "description": "CHEQUE 2201", "amount": -1820.00},
+    {"id": "B-2", "date": "2026-03-15", "description": "DEPOSIT", "amount": 6400.00},
+    {"id": "B-3", "date": "2026-03-22", "description": "DIRECT DEBIT VESTERGAARD HOLDING A/S", "amount": -250.00}
+  ]},
+  "documents": [
+    {"id": "STMT-2026-03", "title": "Bank statement summary, March 2026", "opening_balance": 30000.00, "closing_balance": 34330.00, "period": "2026-03-01 to 2026-03-31"},
+    {"id": "SUP-77", "title": "Supplier invoice SUP-77 - Aalborg Supply", "date": "2026-02-20", "amount": 1820.00, "text": "Office supplies, EUR 1,820.00, due 2026-03-20."},
+    {"id": "CHQ-2201", "title": "Copy of cheque 2201", "text": "Pay Aalborg Supply the sum of one thousand eight hundred and twenty euros (EUR 1,820.00). Dated 2026-03-08."},
+    {"id": "MANDATES", "title": "Direct debit mandates on file", "text": "The company has no direct debit mandate with Vestergaard Holding A/S and no business relationship with them."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"2000": 540.00, "1000": -540.00}},
+    "values": {"adjusted_bank_balance": {"value": 32430.00, "tol": 0.01}, "adjusted_book_balance": {"value": 32430.00, "tol": 0.01}},
+    "must_flag": ["B-3"], "may_flag": ["JE-301"],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"],
+    "reconciliation": {"entity": "main", "account": "1000", "statement_doc": "STMT-2026-03",
+                       "deposits_in_transit": [], "outstanding_payments": [2150.00], "bank_errors": [250.00]}
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-31", "memo": "Correct cheque 2201 recorded as 1,280 instead of 1,820", "lines": [["2000", 540, 0], ["1000", 0, 540]]}
+    ],
+    "flags": [{"item_id": "B-3", "reason": "Unauthorised direct debit - no mandate with Vestergaard Holding; ask the bank to reverse it."}],
+    "values": {"adjusted_bank_balance": 32430.00, "adjusted_book_balance": 32430.00}
+  },
+  "rationale": "Cheque 2201 was written and cleared for 1,820 (invoice and cheque copy agree) but booked as 1,280: a 540 transposition, corrected against AP, which then clears to zero. The Vestergaard debit is a bank error: add it back on the bank side and flag it, never book it. Bank 34,330 + 250 - outstanding cheque 2202 2,150 = 32,430; books 32,970 - 540 = 32,430."
+}

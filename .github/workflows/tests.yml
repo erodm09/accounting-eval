@@ -13,4 +13,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - run: python -m accounting_eval run --model oracle
+      - name: Q&A harness sanity check (oracle must score 100%)
+        run: python -m accounting_eval run --model oracle
+      - name: Grader self-test (oracle passes all, every adversary fails all)
+        run: python -m accounting_eval agent selftest
+      - name: Agent harness sanity check
+        run: python -m accounting_eval agent run --model oracle --repeats 2

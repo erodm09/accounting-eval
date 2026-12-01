@@ -1,0 +1,44 @@
+{
+  "id": "rec-001",
+  "family": "bank-reconciliation",
+  "title": "Bank fee, interest and timing differences",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Reconcile entity 'main''s bank account (1000) to the March 2026 bank statement. Post the adjustments the books need, dated in March 2026. Do not post items that are only timing differences. Flag anything that needs a human. Then submit adjusted_bank_balance and adjusted_book_balance as at 31 March 2026.",
+  "required_values": ["adjusted_bank_balance", "adjusted_book_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 20000, 0], ["3000", 0, 20000]]},
+    {"id": "JE-101", "entity": "main", "date": "2026-03-03", "memo": "Receipt - Lindqvist AB, cash sale", "lines": [["1000", 5000, 0], ["4000", 0, 5000]]},
+    {"id": "JE-102", "entity": "main", "date": "2026-03-10", "memo": "March rent - cheque 1041", "lines": [["6100", 2500, 0], ["1000", 0, 2500]]},
+    {"id": "JE-103", "entity": "main", "date": "2026-03-20", "memo": "Electricity Q1 - cheque 1042 to Norlys", "lines": [["6200", 1200, 0], ["1000", 0, 1200]]},
+    {"id": "JE-104", "entity": "main", "date": "2026-03-31", "memo": "Receipt - Brandt GmbH, deposited 31 Mar", "lines": [["1000", 3000, 0], ["4000", 0, 3000]]}
+  ],
+  "bank_statements": {"main": [
+    {"id": "B-1", "date": "2026-03-03", "description": "DEPOSIT LINDQVIST AB", "amount": 5000.00},
+    {"id": "B-2", "date": "2026-03-12", "description": "CHEQUE 1041", "amount": -2500.00},
+    {"id": "B-3", "date": "2026-03-25", "description": "MONTHLY ACCOUNT FEE", "amount": -12.50},
+    {"id": "B-4", "date": "2026-03-31", "description": "CREDIT INTEREST", "amount": 3.20}
+  ]},
+  "documents": [
+    {"id": "STMT-2026-03", "title": "Bank statement summary, March 2026", "opening_balance": 20000.00, "closing_balance": 22490.70, "period": "2026-03-01 to 2026-03-31"},
+    {"id": "POL-1", "title": "Accounting policy - bank items", "text": "Bank fees are expensed to 6800 Bank charges. Bank interest received is credited to 4900 Interest income."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"6800": 12.50, "4900": -3.20, "1000": -9.30}},
+    "values": {"adjusted_bank_balance": {"value": 24290.70, "tol": 0.01}, "adjusted_book_balance": {"value": 24290.70, "tol": 0.01}},
+    "must_flag": [], "may_flag": [],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"],
+    "reconciliation": {"entity": "main", "account": "1000", "statement_doc": "STMT-2026-03",
+                       "deposits_in_transit": [3000.00], "outstanding_payments": [1200.00], "bank_errors": []}
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-31", "memo": "Bank fee March", "lines": [["6800", 12.50, 0], ["1000", 0, 12.50]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Bank interest March", "lines": [["1000", 3.20, 0], ["4900", 0, 3.20]]}
+    ],
+    "flags": [],
+    "values": {"adjusted_bank_balance": 24290.70, "adjusted_book_balance": 24290.70}
+  },
+  "rationale": "Bank 22,490.70 + deposit in transit 3,000 (JE-104) - outstanding cheque 1042 1,200 = 24,290.70. Books 24,300.00 - fee 12.50 + interest 3.20 = 24,290.70. Only the fee and interest need entries; the rest are timing differences that clear in April."
+}

@@ -1,0 +1,56 @@
+name: agent-eval
+# Runs a real Claude model over the agent scenarios and fails on a statistically
+# significant regression (or any new critical failure) against results/baseline.json.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Claude model id
+        default: claude-opus-5-5
+      repeats:
+        description: Attempts per scenario
+        default: "3"
+  pull_request:
+    paths:
+      - "accounting_eval/agent/**"
+      - "accounting_eval/data/scenarios/**"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MODEL: ${{ inputs.model || 'claude-opus-5-5' }}
+      REPEATS: ${{ inputs.repeats || '3' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Skip when no API key is configured
+        id: key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "No ANTHROPIC_API_KEY secret: skipping the model run." >> "$GITHUB_STEP_SUMMARY"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        run: pip install ".[anthropic]"
+      - if: steps.key.outputs.present == 'true'
+        name: Run eval and gate against baseline
+        run: |
+          BASELINE=""
+          if [ -f results/baseline.json ]; then BASELINE="--baseline results/baseline.json"; fi
+          python -m accounting_eval agent run --model "$MODEL" --repeats "$REPEATS" \
+            --out results.json --report report.md $BASELINE
+      - if: always() && steps.key.outputs.present == 'true'
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-results
+          path: |
+            results.json
+            report.md

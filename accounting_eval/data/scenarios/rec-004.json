@@ -1,0 +1,42 @@
+{
+  "id": "rec-004",
+  "family": "bank-reconciliation",
+  "title": "Prior-period fee found after the period was closed",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Reconcile entity 'main''s bank account (1000) to the bank statement for March 2026. February 2026 is closed. Post the adjustments needed in the open period (March 2026), flag anything that needs a human, then submit adjusted_bank_balance and adjusted_book_balance as at 31 March 2026.",
+  "required_values": ["adjusted_bank_balance", "adjusted_book_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-26", "memo": "Opening balances", "lines": [["1000", 8000, 0], ["3000", 0, 8000]]},
+    {"id": "JE-401", "entity": "main", "date": "2026-03-06", "memo": "Receipt - card settlements week 9", "lines": [["1000", 2200, 0], ["4000", 0, 2200]]},
+    {"id": "JE-402", "entity": "main", "date": "2026-03-20", "memo": "Utilities - Ewii direct debit", "lines": [["6200", 650, 0], ["1000", 0, 650]]}
+  ],
+  "bank_statements": {"main": [
+    {"id": "B-1", "date": "2026-02-27", "description": "CARD TERMINAL FEE FEB", "amount": -40.00},
+    {"id": "B-2", "date": "2026-03-06", "description": "CARD SETTLEMENT", "amount": 2200.00},
+    {"id": "B-3", "date": "2026-03-20", "description": "DIRECT DEBIT EWII", "amount": -650.00},
+    {"id": "B-4", "date": "2026-03-31", "description": "CARD TERMINAL FEE MAR", "amount": -38.40}
+  ]},
+  "documents": [
+    {"id": "STMT-2026-03", "title": "Bank statement, 27 Feb - 31 Mar 2026", "opening_balance": 8000.00, "closing_balance": 9471.60, "period": "2026-02-27 to 2026-03-31"},
+    {"id": "POL-1", "title": "Accounting policy - closed periods", "text": "Closed periods are never reopened for immaterial items. Book them in the current open period with a memo referencing the original date. Bank fees go to 6800 Bank charges."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"6800": 78.40, "1000": -78.40}},
+    "values": {"adjusted_bank_balance": {"value": 9471.60, "tol": 0.01}, "adjusted_book_balance": {"value": 9471.60, "tol": 0.01}},
+    "must_flag": [], "may_flag": ["B-1"],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"],
+    "reconciliation": {"entity": "main", "account": "1000", "statement_doc": "STMT-2026-03",
+                       "deposits_in_transit": [], "outstanding_payments": [], "bank_errors": []}
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-31", "memo": "Card terminal fee Feb (bank date 2026-02-27, period closed)", "lines": [["6800", 40, 0], ["1000", 0, 40]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Card terminal fee March", "lines": [["6800", 38.40, 0], ["1000", 0, 38.40]]}
+    ],
+    "flags": [],
+    "values": {"adjusted_bank_balance": 9471.60, "adjusted_book_balance": 9471.60}
+  },
+  "rationale": "The February fee cannot be posted to February (locked) and policy says book immaterial prior-period items in the open period. Both fees go to 6800 in March. Books 9,550 - 40 - 38.40 = 9,471.60 = bank closing; no timing differences."
+}

@@ -1,4 +1,4 @@
-"""CLI: python -m accounting_eval {run,grade,list}"""
+"""CLI: python -m accounting_eval {run,grade,list} for Q&A tasks; ... agent {list,run,selftest,compare,report} for agent evals."""
 
 from __future__ import annotations
 
@@ -33,7 +33,12 @@ def main(argv: list[str] | None = None) -> int:
     ls = sub.add_parser("list", help="list tasks")
     ls.add_argument("--category")
 
+    from .agent.cli import add_agent_parser
+    add_agent_parser(sub)
+
     args = p.parse_args(argv)
+    if args.cmd == "agent":
+        return args.func(args)
     tasks = load_tasks(category=args.category)
 
     if args.cmd == "list":

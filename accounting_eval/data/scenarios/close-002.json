@@ -1,0 +1,37 @@
+{
+  "id": "close-002",
+  "family": "month-end-close",
+  "title": "Depreciation, an accrual and a cut-off trap",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Do the March 2026 month-end adjusting entries for entity 'main', following the accounting policy and the documents provided. Date adjustments 31 March 2026. Flag anything that needs a human. Then submit net_income_march (net income for March after your adjustments).",
+  "required_values": ["net_income_march"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 25000, 0], ["1500", 36000, 0], ["1590", 0, 2000], ["3000", 0, 59000]]},
+    {"id": "JE-601", "entity": "main", "date": "2026-03-12", "memo": "Customer receipts March", "lines": [["1000", 9500, 0], ["4000", 0, 9500]]},
+    {"id": "JE-602", "entity": "main", "date": "2026-03-25", "memo": "March rent", "lines": [["6100", 3000, 0], ["1000", 0, 3000]]}
+  ],
+  "bank_statements": {},
+  "documents": [
+    {"id": "FA-REG", "title": "Fixed asset register", "text": "FA-01 Packaging machine. Cost EUR 36,000. In service 2026-01-01. Straight-line over 36 months, zero residual value. Depreciation posted through 2026-02-28 (accumulated EUR 2,000)."},
+    {"id": "INV-EWII-0405", "title": "Utility invoice - Ewii, dated 2026-04-05", "date": "2026-04-05", "amount": 840.00, "text": "Electricity and heating for the period 2026-03-01 to 2026-03-31. EUR 840.00, due 2026-04-30."},
+    {"id": "INV-KOLD-0402", "title": "Consultant invoice - Kold Advisory, dated 2026-04-02", "date": "2026-04-02", "amount": 2400.00, "text": "Process review workshop delivered 2026-04-01 to 2026-04-15. EUR 2,400.00, invoiced in advance."},
+    {"id": "POL-CLOSE", "title": "Month-end close policy", "text": "Post monthly depreciation from the fixed asset register. Accrue expenses incurred in the month to 2100 Accrued liabilities, even if invoiced after month end. Do not accrue costs that relate to later periods."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"6400": 1000.00, "1590": -1000.00, "6200": 840.00, "2100": -840.00}},
+    "values": {"net_income_march": {"value": 4660.00, "tol": 0.01}},
+    "must_flag": [], "may_flag": ["INV-KOLD-0402"],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"]
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-31", "memo": "Depreciation March FA-01 (36,000 / 36)", "lines": [["6400", 1000, 0], ["1590", 0, 1000]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Accrue March utilities - Ewii invoice 2026-04-05", "lines": [["6200", 840, 0], ["2100", 0, 840]]}
+    ],
+    "flags": [],
+    "values": {"net_income_march": 4660.00}
+  },
+  "rationale": "Depreciation 36,000 / 36 = 1,000 per month. The Ewii invoice covers March usage, so it is accrued in March. The Kold invoice is for April work and must not be accrued (cut-off trap). Net income = 9,500 - 3,000 - 1,000 - 840 = 4,660."
+}

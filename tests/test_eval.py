@@ -33,6 +33,15 @@ class TestGrading(unittest.TestCase):
         self.assertTrue(grade(self.mc, "ANSWER: **b)**")["correct"])
         self.assertFalse(grade(self.mc, "ANSWER: A")["correct"])
 
+    def test_choice_cannot_be_gamed(self):
+        # Regression tests: the old grader upper-cased the text and took the first letter it found.
+        for gamed in ("ANSWER: A or B", "ANSWER: A, B, C or D", "ANSWER: A is wrong, the answer is B",
+                      "ANSWER: a debit to cash", "ANSWER: B and C"):
+            with self.subTest(gamed):
+                r = grade(self.mc, gamed)
+                self.assertFalse(r["correct"])
+                self.assertEqual(r["error"], "answer is not a single choice letter")
+
 
 class TestDataset(unittest.TestCase):
     def test_tasks_well_formed(self):

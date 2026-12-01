@@ -31,9 +31,17 @@ def parse_number(text: str) -> float | None:
     return -value if negative else value
 
 
+CHOICE_RE = re.compile(r"^[\(\[]?([A-Da-d])[\)\]]?[.:]?$")
+
+
 def parse_choice(text: str) -> str | None:
-    m = re.search(r"\b([A-D])\b", text.upper())
-    return m.group(1) if m else None
+    """Accept only a bare choice letter ('B', '(B)', 'B.', 'b'); anything else is unparseable.
+
+    The prompt asks for the letter alone. Searching free text for a letter is easy to
+    fool: 'a debit to cash' contains the article 'a', and 'A or B' would score as A.
+    """
+    m = CHOICE_RE.match(text.strip().strip("*").strip())
+    return m.group(1).upper() if m else None
 
 
 def grade(task: dict, response: str) -> dict:
@@ -48,12 +56,16 @@ def grade(task: dict, response: str) -> dict:
     if task["type"] == "numeric":
         value = parse_number(extracted)
         result["parsed"] = value
-        if value is not None:
+        if value is None:
+            result["error"] = "no number in answer"
+        else:
             result["correct"] = abs(value - float(task["answer"])) <= task.get("tolerance", 0.01)
     elif task["type"] == "choice":
         choice = parse_choice(extracted)
         result["parsed"] = choice
         result["correct"] = choice == str(task["answer"]).upper()
+        if choice is None:
+            result["error"] = "answer is not a single choice letter"
     else:
         raise ValueError(f"unknown task type: {task['type']}")
     return result

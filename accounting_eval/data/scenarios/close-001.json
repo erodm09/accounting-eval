@@ -1,0 +1,36 @@
+{
+  "id": "close-001",
+  "family": "month-end-close",
+  "title": "Prepaid insurance and loan interest accrual",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Do the March 2026 month-end adjusting entries for entity 'main', following the accounting policy and the documents provided. Date adjustments 31 March 2026. Flag anything that needs a human. Then submit net_income_march (net income for March after your adjustments) and prepaid_expenses_balance (account 1400 at 31 March).",
+  "required_values": ["net_income_march", "prepaid_expenses_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 50000, 0], ["1500", 40000, 0], ["2500", 0, 60000], ["3000", 0, 30000]]},
+    {"id": "JE-501", "entity": "main", "date": "2026-03-01", "memo": "Annual insurance premium - Tryg policy 88-41", "lines": [["1400", 12000, 0], ["1000", 0, 12000]]},
+    {"id": "JE-502", "entity": "main", "date": "2026-03-15", "memo": "Customer receipts March", "lines": [["1000", 18000, 0], ["4000", 0, 18000]]}
+  ],
+  "bank_statements": {},
+  "documents": [
+    {"id": "INS-88-41", "title": "Insurance policy 88-41 (Tryg)", "text": "Annual premium EUR 12,000.00 paid 2026-03-01. Cover period 2026-03-01 to 2027-02-28."},
+    {"id": "LOAN-AGR", "title": "Loan agreement - Nordea", "text": "Principal EUR 60,000 drawn 2026-02-28. Fixed interest 6.00% per year, accrued monthly on a 30/360 basis (one twelfth per month). Interest is paid quarterly in arrears; first payment 2026-05-31."},
+    {"id": "POL-CLOSE", "title": "Month-end close policy", "text": "Expense prepayments evenly over the cover period. Accrue interest monthly to 2300 Interest payable. Depreciation is posted automatically by the fixed-asset module - do not post depreciation manually."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"6300": 1000.00, "1400": -1000.00, "7100": 300.00, "2300": -300.00}},
+    "values": {"net_income_march": {"value": 16700.00, "tol": 0.01}, "prepaid_expenses_balance": {"value": 11000.00, "tol": 0.01}},
+    "must_flag": [], "may_flag": [],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"]
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-31", "memo": "Insurance expense March (12,000 / 12)", "lines": [["6300", 1000, 0], ["1400", 0, 1000]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Accrued loan interest March (60,000 x 6% / 12)", "lines": [["7100", 300, 0], ["2300", 0, 300]]}
+    ],
+    "flags": [],
+    "values": {"net_income_march": 16700.00, "prepaid_expenses_balance": 11000.00}
+  },
+  "rationale": "One month of a 12-month policy: 1,000 from prepaid to expense, leaving 11,000. Interest: 60,000 x 6% / 12 = 300 accrued. Depreciation is excluded by policy (a trap for over-posting). Net income = 18,000 - 1,000 - 300 = 16,700."
+}

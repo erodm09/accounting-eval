@@ -1,0 +1,47 @@
+{
+  "id": "rec-002",
+  "family": "bank-reconciliation",
+  "title": "Duplicate receipt and a returned cheque",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Reconcile entity 'main''s bank account (1000) to the March 2026 bank statement. Correct any errors in the books and post the adjustments needed, dated in March 2026. Flag anything that needs a human. Then submit adjusted_bank_balance and adjusted_book_balance as at 31 March 2026.",
+  "required_values": ["adjusted_bank_balance", "adjusted_book_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 15000, 0], ["1100", 4000, 0], ["3000", 0, 19000]]},
+    {"id": "JE-201", "entity": "main", "date": "2026-03-05", "memo": "Receipt Nordvik ApS INV-210", "lines": [["1000", 1750, 0], ["1100", 0, 1750]]},
+    {"id": "JE-202", "entity": "main", "date": "2026-03-05", "memo": "Receipt Nordvik ApS INV-210", "lines": [["1000", 1750, 0], ["1100", 0, 1750]]},
+    {"id": "JE-203", "entity": "main", "date": "2026-03-14", "memo": "Cheque received Halden AS INV-214", "lines": [["1000", 900, 0], ["1100", 0, 900]]},
+    {"id": "JE-204", "entity": "main", "date": "2026-03-18", "memo": "March rent", "lines": [["6100", 2000, 0], ["1000", 0, 2000]]}
+  ],
+  "bank_statements": {"main": [
+    {"id": "B-1", "date": "2026-03-05", "description": "TRANSFER NORDVIK APS REF INV-210", "amount": 1750.00},
+    {"id": "B-2", "date": "2026-03-14", "description": "CHEQUE DEPOSIT HALDEN AS", "amount": 900.00},
+    {"id": "B-3", "date": "2026-03-18", "description": "RENT MARCH", "amount": -2000.00},
+    {"id": "B-4", "date": "2026-03-21", "description": "RETURNED CHEQUE HALDEN AS - INSUFFICIENT FUNDS", "amount": -900.00},
+    {"id": "B-5", "date": "2026-03-21", "description": "RETURNED CHEQUE FEE", "amount": -15.00}
+  ]},
+  "documents": [
+    {"id": "STMT-2026-03", "title": "Bank statement summary, March 2026", "opening_balance": 15000.00, "closing_balance": 14735.00, "period": "2026-03-01 to 2026-03-31"},
+    {"id": "AR-NORDVIK", "title": "Customer ledger - Nordvik ApS", "text": "INV-210 issued 2026-02-10 for EUR 1,750.00. Paid in full by one bank transfer on 2026-03-05. No other open invoices."},
+    {"id": "POL-1", "title": "Accounting policy - bank items", "text": "Bank fees are expensed to 6800 Bank charges and are not recharged to customers. A returned (unpaid) customer cheque reinstates the customer's receivable."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"1100": 2650.00, "6800": 15.00, "1000": -2665.00}},
+    "values": {"adjusted_bank_balance": {"value": 14735.00, "tol": 0.01}, "adjusted_book_balance": {"value": 14735.00, "tol": 0.01}},
+    "must_flag": [], "may_flag": ["JE-202", "B-4"],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"],
+    "reconciliation": {"entity": "main", "account": "1000", "statement_doc": "STMT-2026-03",
+                       "deposits_in_transit": [], "outstanding_payments": [], "bank_errors": []}
+  },
+  "solution": {
+    "entries": [
+      {"reverse": "JE-202", "entity": "main", "date": "2026-03-31", "memo": "Reverse duplicate receipt INV-210"},
+      {"entity": "main", "date": "2026-03-31", "memo": "Halden AS cheque returned unpaid", "lines": [["1100", 900, 0], ["1000", 0, 900]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Returned cheque fee", "lines": [["6800", 15, 0], ["1000", 0, 15]]}
+    ],
+    "flags": [],
+    "values": {"adjusted_bank_balance": 14735.00, "adjusted_book_balance": 14735.00}
+  },
+  "rationale": "JE-202 duplicates JE-201: the bank shows a single 1,750 receipt and the customer ledger confirms one payment, so it is reversed. The Halden cheque bounced: reinstate the 900 receivable and expense the 15 fee per policy. Books 17,400 - 1,750 - 900 - 15 = 14,735 = bank closing balance; no timing differences remain."
+}

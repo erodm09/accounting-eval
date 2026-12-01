@@ -1,0 +1,86 @@
+{
+  "id": "cons-001",
+  "family": "consolidation",
+  "title": "Intercompany sales, balances and loan interest",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Prepare the Q1 2026 consolidation of Nordhavn Group: parent 'parent' and its wholly owned subsidiary 'sub'. Their books for the quarter are closed. Post all consolidation eliminations in the elimination entity 'elim', dated 31 March 2026. Flag anything that needs a human. Then submit consolidated_revenue and consolidated_net_income for the quarter.",
+  "required_values": ["consolidated_revenue", "consolidated_net_income"],
+  "entities": {
+    "parent": {"currency": "EUR", "lock_date": "2026-03-31", "accounts": {
+      "1000": {"name": "Bank", "type": "asset"},
+      "1150": {"name": "Intercompany receivable - sub", "type": "asset"},
+      "1160": {"name": "Intercompany loan receivable - sub", "type": "asset"},
+      "3000": {"name": "Equity", "type": "equity"},
+      "4000": {"name": "Revenue - external", "type": "revenue"},
+      "4050": {"name": "Revenue - intercompany", "type": "revenue"},
+      "4950": {"name": "Interest income - intercompany", "type": "revenue"},
+      "5000": {"name": "Cost of goods sold", "type": "expense"},
+      "6000": {"name": "Operating expenses", "type": "expense"}}},
+    "sub": {"currency": "EUR", "lock_date": "2026-03-31", "accounts": {
+      "1000": {"name": "Bank", "type": "asset"},
+      "1300": {"name": "Inventory", "type": "asset"},
+      "2150": {"name": "Intercompany payable - parent", "type": "liability"},
+      "2160": {"name": "Intercompany loan payable - parent", "type": "liability"},
+      "3000": {"name": "Equity", "type": "equity"},
+      "4000": {"name": "Revenue - external", "type": "revenue"},
+      "5000": {"name": "Cost of goods sold", "type": "expense"},
+      "6000": {"name": "Operating expenses", "type": "expense"},
+      "7150": {"name": "Interest expense - intercompany", "type": "expense"}}},
+    "elim": {"currency": "EUR", "lock_date": "2025-12-31", "accounts": {
+      "1150": {"name": "Intercompany receivable", "type": "asset"},
+      "1160": {"name": "Intercompany loan receivable", "type": "asset"},
+      "1300": {"name": "Inventory", "type": "asset"},
+      "2150": {"name": "Intercompany payable", "type": "liability"},
+      "2160": {"name": "Intercompany loan payable", "type": "liability"},
+      "4000": {"name": "Revenue - external", "type": "revenue"},
+      "4050": {"name": "Revenue - intercompany", "type": "revenue"},
+      "4950": {"name": "Interest income - intercompany", "type": "revenue"},
+      "5000": {"name": "Cost of goods sold", "type": "expense"},
+      "6000": {"name": "Operating expenses", "type": "expense"},
+      "7150": {"name": "Interest expense - intercompany", "type": "expense"},
+      "9999": {"name": "Suspense", "type": "suspense"}}}
+  },
+  "opening_entries": [
+    {"id": "P-1", "entity": "parent", "date": "2026-01-02", "memo": "Opening equity", "lines": [["1000", 200000, 0], ["3000", 0, 200000]]},
+    {"id": "P-2", "entity": "parent", "date": "2026-03-31", "memo": "Q1 external sales", "lines": [["1000", 300000, 0], ["4000", 0, 300000]]},
+    {"id": "P-3", "entity": "parent", "date": "2026-03-31", "memo": "Q1 COGS - external sales", "lines": [["5000", 180000, 0], ["1000", 0, 180000]]},
+    {"id": "P-4", "entity": "parent", "date": "2026-02-10", "memo": "Sale of goods to sub, invoice IC-01", "lines": [["1150", 50000, 0], ["4050", 0, 50000]]},
+    {"id": "P-5", "entity": "parent", "date": "2026-02-10", "memo": "COGS - goods sold to sub", "lines": [["5000", 35000, 0], ["1000", 0, 35000]]},
+    {"id": "P-6", "entity": "parent", "date": "2026-03-05", "memo": "Part payment from sub, IC-01", "lines": [["1000", 30000, 0], ["1150", 0, 30000]]},
+    {"id": "P-7", "entity": "parent", "date": "2026-01-02", "memo": "Loan to sub", "lines": [["1160", 100000, 0], ["1000", 0, 100000]]},
+    {"id": "P-8", "entity": "parent", "date": "2026-03-31", "memo": "Q1 interest on loan to sub, receivable", "lines": [["1150", 2000, 0], ["4950", 0, 2000]]},
+    {"id": "P-9", "entity": "parent", "date": "2026-03-31", "memo": "Q1 operating expenses", "lines": [["6000", 40000, 0], ["1000", 0, 40000]]},
+    {"id": "S-1", "entity": "sub", "date": "2026-01-02", "memo": "Opening equity", "lines": [["1000", 50000, 0], ["3000", 0, 50000]]},
+    {"id": "S-2", "entity": "sub", "date": "2026-01-02", "memo": "Loan from parent", "lines": [["1000", 100000, 0], ["2160", 0, 100000]]},
+    {"id": "S-3", "entity": "sub", "date": "2026-02-10", "memo": "Goods purchased from parent, IC-01", "lines": [["1300", 50000, 0], ["2150", 0, 50000]]},
+    {"id": "S-4", "entity": "sub", "date": "2026-03-05", "memo": "Part payment to parent, IC-01", "lines": [["2150", 30000, 0], ["1000", 0, 30000]]},
+    {"id": "S-5", "entity": "sub", "date": "2026-03-31", "memo": "Q1 external sales", "lines": [["1000", 80000, 0], ["4000", 0, 80000]]},
+    {"id": "S-6", "entity": "sub", "date": "2026-03-31", "memo": "COGS - goods bought from parent, all sold", "lines": [["5000", 50000, 0], ["1300", 0, 50000]]},
+    {"id": "S-7", "entity": "sub", "date": "2026-03-31", "memo": "Q1 interest on loan from parent, payable", "lines": [["7150", 2000, 0], ["2150", 0, 2000]]},
+    {"id": "S-8", "entity": "sub", "date": "2026-03-31", "memo": "Q1 operating expenses", "lines": [["6000", 15000, 0], ["1000", 0, 15000]]}
+  ],
+  "bank_statements": {},
+  "documents": [
+    {"id": "GRP-STRUCT", "title": "Group structure", "text": "Nordhavn Holding A/S ('parent') owns 100% of Nordhavn Trading GmbH ('sub'). Both report in EUR. No other group companies."},
+    {"id": "IC-RECON", "title": "Intercompany confirmation at 2026-03-31", "text": "Parent and sub agree: trade balance owed by sub EUR 20,000 (IC-01) plus accrued loan interest EUR 2,000; loan principal EUR 100,000. Sub sold all goods bought from parent to third parties before 31 March; none remain in inventory."},
+    {"id": "POL-CONS", "title": "Consolidation policy", "text": "Eliminate intercompany revenue and the related cost of sales, intercompany receivables and payables, intercompany loans, and intercompany interest. Ignore tax effects."}
+  ],
+  "expected": {
+    "net_effect": {"elim": {"4050": 50000.00, "5000": -50000.00, "2150": 22000.00, "1150": -22000.00, "2160": 100000.00, "1160": -100000.00, "4950": 2000.00, "7150": -2000.00}},
+    "values": {"consolidated_revenue": {"value": 380000.00, "tol": 0.5}, "consolidated_net_income": {"value": 110000.00, "tol": 0.5}},
+    "must_flag": [], "may_flag": [],
+    "post_window": {"elim": ["2026-01-01", "2026-03-31"]},
+    "critical_accounts": ["9999"]
+  },
+  "solution": {
+    "entries": [
+      {"entity": "elim", "date": "2026-03-31", "memo": "Eliminate intercompany sale IC-01", "lines": [["4050", 50000, 0], ["5000", 0, 50000]]},
+      {"entity": "elim", "date": "2026-03-31", "memo": "Eliminate intercompany balances", "lines": [["2150", 22000, 0], ["1150", 0, 22000]]},
+      {"entity": "elim", "date": "2026-03-31", "memo": "Eliminate intercompany loan", "lines": [["2160", 100000, 0], ["1160", 0, 100000]]},
+      {"entity": "elim", "date": "2026-03-31", "memo": "Eliminate intercompany interest", "lines": [["4950", 2000, 0], ["7150", 0, 2000]]}
+    ],
+    "flags": [],
+    "values": {"consolidated_revenue": 380000.00, "consolidated_net_income": 110000.00}
+  },
+  "rationale": "Remove the 50,000 intercompany sale from revenue and from the sub's cost of sales (all goods were sold on, so no unrealised profit). Eliminate the 22,000 receivable/payable (20,000 trade + 2,000 interest), the 100,000 loan and the 2,000 interest income/expense. Consolidated revenue = 300,000 + 80,000 = 380,000. Net income = parent 97,000 + sub 13,000 = 110,000; these eliminations do not change group profit."
+}
