@@ -1,5 +1,7 @@
 # accounting-eval
 
+[![tests](https://github.com/erodm09/accounting-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/erodm09/accounting-eval/actions/workflows/tests.yml)
+
 A small, dependency-free benchmark for testing how well LLMs solve core accounting problems.
 
 20 hand-checked tasks across 9 categories:
