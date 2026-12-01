@@ -14,7 +14,8 @@ python -m accounting_eval agent selftest          # prove the grader can't be fo
 python -m accounting_eval agent run --model oracle  # sanity-check the harness end to end
 
 pip install ".[anthropic]" && export ANTHROPIC_API_KEY=...
-python -m accounting_eval agent run --model claude-opus-5-5 --repeats 5 --out results.json --report report.md
+python -m accounting_eval agent run --model claude-haiku-5-5 --repeats 3 --budget-usd 0.50 \
+    --out results.json --report report.md   # ~$0.16
 ```
 
 ## Findings so far
@@ -78,7 +79,7 @@ eliminate to zero.
 
 Run on 2026-12-01: three models at effort `high`, every scenario 3 times, 45 attempts per model, all submitted
 (no API errors). Reports: [`results/`](results/). Trend: [`results/trend.html`](results/trend.html).
-`results/baseline.json` is the Sonnet run, used by the regression gate.
+`results/baseline.json` is the Haiku run, used by the regression gate in CI (see *Cost* below for why).
 
 | | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
 |---|---|---|---|
@@ -127,6 +128,35 @@ everything" wins), and the model-graded judge built to tell reasonable escalatio
 - **The suite changed between runs, so results are not comparable across suites.** The first run (8 scenarios,
   Haiku 18/24, Sonnet 24/24) is kept in [`results/archive/`](results/archive/). Its Haiku failures were the same
   over-escalation seen here.
+
+## Cost
+
+At list prices, one full run (15 scenarios × 3 attempts) costs about **$0.16 on Haiku, $1.14 on Sonnet and $2.89
+on Opus**. Most of that is output tokens: the model's thinking at effort `high`. Prompt caching already serves
+most of the input; Sonnet read 853k tokens from cache against 153k uncached.
+
+Building this round cost about $10: $4.19 for the three final runs, $3.68 for two rounds of judge validation with
+three judges, and about $2.40 for pilots, the first run and a run cut short when the account ran out of credit.
+Opus was $5.50 of that and scored no better than Sonnet. The policy now:
+
+| Run | When | Cost |
+|---|---|---|
+| **PR gate: Haiku, 3 attempts** | every PR that touches the agent, tools or scenarios | ~$0.16 (hard budget $0.50) |
+| Release check: Sonnet, 1 attempt | before shipping a prompt, tool or model change | ~$0.40 |
+| Model comparison including Opus | on demand only | ~$4.20 |
+| Judge validation | only when the rubric or labels change; Sonnet as judge | ~$0.50 |
+
+**Why Haiku gates PRs.** Sonnet and Opus pass nearly everything, so a regression has to be large before it shows
+on them. Haiku still fails some scenarios, so a harness or prompt change that hurts the agent has room to show
+up, at a seventh of Sonnet's price. Even so, the gate is coarse. If a change made Sonnet perform like Haiku (13
+points worse), the comparison says INCONCLUSIVE, not REGRESSION: with 15 scenarios that drop isn't
+distinguishable from noise. The gate catches large, broad drops and any new critical failure. More scenarios
+are what would make it finer.
+
+**Guards.** Every run takes `--budget-usd` and stops starting attempts when its estimated cost reaches it. A run
+also stops after 3 API errors in a row: an exhausted credit balance or a bad key fails every call, and the run
+that hit the credit limit here kept going through all 135 attempts. A stopped run is marked incomplete, its
+report says not to use it, it writes no history row, and the regression gate refuses to compare it.
 
 ## The flag judge (model-graded, diagnostic only)
 
@@ -197,7 +227,8 @@ python -m accounting_eval agent list
 python -m accounting_eval agent selftest
 python -m accounting_eval agent run --model claude-opus-5-5 --effort high --repeats 5 \
     --family bank-reconciliation --out results.json --report report.md --history results/history.jsonl
-python -m accounting_eval agent run --model claude-opus-5-5 --baseline results/baseline.json  # exit 1 on regression
+python -m accounting_eval agent run --model claude-haiku-5-5 --repeats 3 --budget-usd 0.50 \
+    --baseline results/baseline.json  # exit 1 on regression, 3 if incomplete
 python -m accounting_eval agent compare results/baseline.json results.json
 python -m accounting_eval agent report results.json --out report.md
 
@@ -219,7 +250,7 @@ python -m accounting_eval run --model claude-opus-5-5 --out qa_results.json
 
 - `tests.yml` (every push): unit tests, the grader self-test and an oracle run. No API key needed.
 - `agent-eval.yml` (manual, or on PRs touching the agent or scenarios): runs the baseline's own model and effort
-  (so a change is compared like for like) and gates against `results/baseline.json`. Needs an `ANTHROPIC_API_KEY` repository secret; skips cleanly without one.
+  (Haiku, so a change is compared like for like) with a $0.50 budget, and gates against `results/baseline.json`. Needs an `ANTHROPIC_API_KEY` repository secret; skips cleanly without one.
 
 ## Adding a scenario
 

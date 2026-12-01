@@ -30,6 +30,7 @@ def add_agent_parser(sub) -> None:
     r.add_argument("--report", help="write a markdown report here")
     r.add_argument("--baseline", help="results JSON to compare against; exit 1 on REGRESSION")
     r.add_argument("--history", help="append a one-line summary to this JSONL file")
+    r.add_argument("--budget-usd", type=float, help="stop starting attempts once estimated cost reaches this")
     r.set_defaults(func=cmd_run)
 
     st = asub.add_parser("selftest", help="oracle must pass everything; every adversary must fail everything")
@@ -90,7 +91,14 @@ def cmd_run(args) -> int:
         print("no scenarios matched")
         return 2
     agent = OracleAgent() if args.model == "oracle" else ClaudeAgent(args.model, args.effort, args.max_turns)
-    results = run_suite(agent, scenarios, repeats=args.repeats, workers=args.workers, progress=_print_attempt)
+    if args.model != "oracle":
+        per = {"claude-haiku-5-5": 0.004, "claude-sonnet-5-5": 0.026, "claude-opus-5-5": 0.065}.get(args.model)
+        if per:
+            print(f"Estimated cost: ~${per * len(scenarios) * args.repeats:.2f} for {len(scenarios) * args.repeats} "
+                  f"attempts (from the 2026-12-01 runs at effort high)"
+                  + (f"; budget ${args.budget_usd:.2f}" if args.budget_usd else "; no budget set (--budget-usd)"), flush=True)
+    results = run_suite(agent, scenarios, repeats=args.repeats, workers=args.workers, progress=_print_attempt,
+                        budget_usd=args.budget_usd)
     summary = summarize(results)
     ready = readiness(summary)
     comparison = compare(load(args.baseline), results) if args.baseline else None
@@ -108,11 +116,15 @@ def cmd_run(args) -> int:
     if args.report:
         Path(args.report).write_text(report)
         print(f"Wrote {args.report}")
+    if results["meta"].get("incomplete"):
+        print(f"\nINCOMPLETE: {results['meta']['incomplete']['reason']}. Results written but not usable; "
+              "no history row recorded.")
+        return 3
     if args.history:
         row = history_row(results, summary)
         with open(args.history, "a") as f:
             f.write(json.dumps(row) + "\n")
-    return 1 if comparison and comparison["verdict"] == "REGRESSION" else 0
+    return {"REGRESSION": 1, "INCOMPLETE": 3}.get(comparison["verdict"], 0) if comparison else 0
 
 
 def history_row(results: dict, summary: dict) -> dict:
@@ -154,7 +166,7 @@ def cmd_selftest(args) -> int:
 def cmd_compare(args) -> int:
     c = compare(load(args.baseline), load(args.candidate))
     print(json.dumps(c, indent=2))
-    return 1 if c["verdict"] == "REGRESSION" else 0
+    return {"REGRESSION": 1, "INCOMPLETE": 3}.get(c["verdict"], 0)
 
 
 def cmd_report(args) -> int:

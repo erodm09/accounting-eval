@@ -486,6 +486,54 @@ class TestGateAndReadiness(unittest.TestCase):
         self.assertIn("How sure are we?", md)
 
 
+# ------------------------------------------------------------ cost and failure guards
+
+class ErrorClient:
+    """Every call fails, like an exhausted credit balance."""
+    def __init__(self):
+        self.messages, self.calls = self, 0
+
+    def create(self, **kw):
+        self.calls += 1
+        raise RuntimeError("Your credit balance is too low")
+
+
+class TestRunGuards(unittest.TestCase):
+    def test_consecutive_api_errors_stop_the_run_and_mark_it_incomplete(self):
+        client = ErrorClient()
+        res = run_suite(ClaudeAgent("claude-haiku-5-5", client=client), list(SCENARIOS.values()), repeats=3, workers=1)
+        self.assertEqual(len(res["attempts"]), 3)  # stopped after 3 in a row, not 45
+        self.assertEqual(client.calls, 3)
+        self.assertIn("API errors in a row", res["meta"]["incomplete"]["reason"])
+        self.assertIn("INCOMPLETE RUN", render_report(res, summarize(res), {}))
+
+    def test_budget_stops_new_attempts(self):
+        s = SCENARIOS["rec-001"]
+        turns = TestClaudeAgentLoop()._oracle_turns(s)
+
+        class Replay:
+            def __init__(self):
+                self.messages = self
+
+            def create(self, **kw):  # replays the oracle's turns, picking up where this attempt is
+                n = sum(1 for m in kw["messages"] if m["role"] == "assistant")
+                return FakeClient(turns[n:]).create(**kw)
+
+        res = run_suite(ClaudeAgent("claude-opus-5-5", client=Replay()), [s], repeats=5, workers=1, budget_usd=0.0001)
+        self.assertEqual(len(res["attempts"]), 1)
+        self.assertIn("budget", res["meta"]["incomplete"]["reason"])
+
+    def test_compare_refuses_an_incomplete_run(self):
+        base = _fake_results({"a": True, "b": True})
+        cand = _fake_results({"a": True, "b": True})
+        cand["meta"]["incomplete"] = {"reason": "budget", "attempts_run": 2, "attempts_planned": 6}
+        self.assertEqual(compare(base, cand)["verdict"], "INCOMPLETE")
+
+    def test_a_complete_run_is_not_marked_incomplete(self):
+        res = run_suite(OracleAgent(), list(SCENARIOS.values()), repeats=1, workers=2, budget_usd=0.01)
+        self.assertNotIn("incomplete", res["meta"])
+
+
 # ------------------------------------------------------------ flag judge (offline: fake client)
 
 class FakeJudgeClient:

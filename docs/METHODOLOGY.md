@@ -179,6 +179,14 @@ share:
 Each results file records a fingerprint of every scenario. If a scenario changed between baseline and
 candidate, it is listed and left out of the comparison instead of being compared silently.
 
+The gate is coarse. With 15 scenarios, a drop the size of the gap between Sonnet and Haiku (13 points) comes out
+INCONCLUSIVE, not REGRESSION. It catches large, broad drops and any new critical failure; finer detection needs
+more scenarios. CI gates on Haiku because it still fails some scenarios, so a regression has room to show; on
+Sonnet or Opus, which pass nearly everything, it would have to be larger still.
+
+A run that stops early (its `--budget-usd` reached, or 3 API errors in a row) is marked incomplete; `compare`
+returns INCOMPLETE for it rather than a verdict, and the CLI exits with code 3.
+
 Refusal fallbacks are deliberately not enabled in the agent loop: a fallback would swap the model under test
 mid-run. A refusal is recorded as its own outcome.
 
@@ -196,4 +204,5 @@ mid-run. A refusal is recorded as its own outcome.
   reviews them.
 - **Judge on one question only.** The judge is a single model family (Claude) judging Claude agents;
   self-preference is possible. A judge from another family, or a small jury, would be the check.
-- **Cost is estimated** from token counts and list prices; actual billing may differ.
+- **Cost is estimated** from token counts and list prices (cache writes counted at the input rate), so actual
+  billing may differ slightly; the budget guard uses the same estimate.

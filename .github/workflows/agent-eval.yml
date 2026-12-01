@@ -2,8 +2,10 @@ name: agent-eval
 # Runs a real Claude model over the agent scenarios and fails on a statistically
 # significant regression (or any new critical failure) against results/baseline.json.
 # By default it runs the baseline's own model and effort, so a PR that changes the
-# prompt, tools, harness or scenarios is compared like for like. Pass a different
-# model by hand to compare models instead.
+# prompt, tools, harness or scenarios is compared like for like. The baseline is
+# Haiku: about $0.16 for 15 scenarios x 3, and it still fails some scenarios, so a
+# regression in the harness or prompt shows up (Sonnet and Opus pass nearly
+# everything, so they can't show one). Every run has a hard budget.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +15,9 @@ on:
       repeats:
         description: Attempts per scenario
         default: "3"
+      budget:
+        description: Stop starting attempts once estimated cost reaches this (USD)
+        default: "0.50"
   pull_request:
     paths:
       - "accounting_eval/agent/**"
@@ -26,6 +31,7 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       MODEL: ${{ inputs.model }}
       REPEATS: ${{ inputs.repeats || '3' }}
+      BUDGET: ${{ inputs.budget || '0.50' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -51,10 +57,10 @@ jobs:
             read -r BASE_MODEL BASE_EFFORT < <(python -c "import json; m=json.load(open('results/baseline.json'))['meta']; print(m['model'], m.get('effort') or 'high')")
             MODEL="${MODEL:-$BASE_MODEL}"; EFFORT="$BASE_EFFORT"
           fi
-          MODEL="${MODEL:-claude-sonnet-5-5}"
+          MODEL="${MODEL:-claude-haiku-5-5}"
           echo "Model: $MODEL, effort: $EFFORT" >> "$GITHUB_STEP_SUMMARY"
           python -m accounting_eval agent run --model "$MODEL" --effort "$EFFORT" --repeats "$REPEATS" \
-            --out results.json --report report.md $BASELINE
+            --budget-usd "$BUDGET" --out results.json --report report.md $BASELINE
       - if: always() && steps.key.outputs.present == 'true'
         run: cat report.md >> "$GITHUB_STEP_SUMMARY" || true
       - if: always() && steps.key.outputs.present == 'true'

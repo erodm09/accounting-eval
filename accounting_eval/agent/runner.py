@@ -61,27 +61,59 @@ def run_attempt(agent: Agent, scenario: dict, repeat: int) -> dict:
 
 
 def run_suite(agent: Agent, scenarios: list[dict], repeats: int = 1, workers: int = 1,
-              progress=None) -> dict:
+              progress=None, budget_usd: float | None = None, max_consecutive_api_errors: int = 3) -> dict:
+    """Run every scenario ``repeats`` times.
+
+    Jobs run repeat by repeat (all scenarios once, then again), so a run stopped early still covers every
+    scenario at least once where it can. A run stops starting new attempts when its estimated cost reaches
+    ``budget_usd``, or after ``max_consecutive_api_errors`` API errors in a row (an exhausted credit balance
+    or a bad key fails every call; there is no point paying for the rest). A stopped run is marked
+    incomplete and must not be used as a result: the report says so and ``compare`` refuses it. Attempts
+    already in flight finish, so with N workers the budget can be exceeded by up to N attempts.
+    """
+    import threading
     jobs = [(s, r) for r in range(repeats) for s in scenarios]
     attempts: list[dict] = []
+    lock = threading.Lock()
+    state = {"spent": 0.0, "api_errors_in_a_row": 0, "stopped": None}
+
+    def job(j):
+        with lock:
+            if state["stopped"]:
+                return None
+        res = run_attempt(agent, j[0], j[1])
+        with lock:
+            state["spent"] += res.get("cost_usd") or 0.0
+            state["api_errors_in_a_row"] = state["api_errors_in_a_row"] + 1 if res["outcome"] == "api_error" else 0
+            if not state["stopped"]:
+                if budget_usd is not None and state["spent"] >= budget_usd:
+                    state["stopped"] = f"budget of ${budget_usd:.2f} reached (${state['spent']:.2f} spent)"
+                elif state["api_errors_in_a_row"] >= max_consecutive_api_errors:
+                    state["stopped"] = f"{state['api_errors_in_a_row']} API errors in a row: {res.get('error', '')[:160]}"
+        return res
+
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        for res in pool.map(lambda j: run_attempt(agent, j[0], j[1]), jobs):
+        for res in pool.map(job, jobs):
+            if res is None:
+                continue
             attempts.append(res)
             if progress:
                 progress(res)
-    return {
-        "meta": {
-            "agent": agent.name,
-            "model": getattr(agent, "model", None),
-            "effort": getattr(agent, "effort", None),
-            "repeats": repeats,
-            "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-            "git_sha": _git_sha(),
-            "harness_version": HARNESS_VERSION,
-            "scenarios": {s["id"]: scenario_fingerprint(s) for s in scenarios},
-        },
-        "attempts": attempts,
+    meta = {
+        "agent": agent.name,
+        "model": getattr(agent, "model", None),
+        "effort": getattr(agent, "effort", None),
+        "repeats": repeats,
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "git_sha": _git_sha(),
+        "harness_version": HARNESS_VERSION,
+        "scenarios": {s["id"]: scenario_fingerprint(s) for s in scenarios},
     }
+    if state["stopped"]:
+        meta["incomplete"] = {"reason": state["stopped"], "attempts_run": len(attempts), "attempts_planned": len(jobs)}
+    if budget_usd is not None:
+        meta["budget_usd"] = budget_usd
+    return {"meta": meta, "attempts": attempts}
 
 
 # ---------------------------------------------------------------- summarising
@@ -187,6 +219,11 @@ def compare(baseline: dict, candidate: dict, max_drop: float = 0.05) -> dict:
     OK / IMPROVED  - otherwise.
     Results over different scenario versions are flagged, not silently compared.
     """
+    for name, r in (("baseline", baseline), ("candidate", candidate)):
+        if r["meta"].get("incomplete"):
+            return {"verdict": "INCOMPLETE", "reason": f"{name} run stopped early: {r['meta']['incomplete']['reason']}",
+                    "scenarios_compared": 0, "scenarios_changed_since_baseline": [], "pass_rate_change": None,
+                    "ci95": None, "sign_test": None, "critical_failures": None, "newly_failing_scenarios": []}
     bs, cs = baseline["meta"]["scenarios"], candidate["meta"]["scenarios"]
     changed = sorted(s for s in set(bs) & set(cs) if bs[s] != cs[s])
     shared = sorted((set(bs) & set(cs)) - set(changed))
@@ -233,6 +270,9 @@ def render_report(results: dict, summary: dict, ready: dict, comparison: dict | 
         f"{m['timestamp']} · commit `{m['git_sha']}` · {len(m['scenarios'])} scenarios × {m['repeats']} repeats"
         + (f" · effort `{m['effort']}`" if m.get("effort") else ""),
         "",
+        *([f"> **INCOMPLETE RUN - do not use these numbers.** Stopped after {m['incomplete']['attempts_run']} of "
+            f"{m['incomplete']['attempts_planned']} attempts: {m['incomplete']['reason']}.", ""]
+          if m.get("incomplete") else []),
         f"**Overall: {o['passes']}/{o['attempts']} attempts passed ({_pct(o['pass_rate'])}), "
         f"95% CI {_pct(o['ci95_scenarios'][0])}–{_pct(o['ci95_scenarios'][1])} "
         f"(scenario-level). Critical failures: {o['critical_failures']}.**",
@@ -262,7 +302,9 @@ def render_report(results: dict, summary: dict, ready: dict, comparison: dict | 
         if o.get("cost_usd_total") is not None:
             lines.append(f"- Estimated cost: ${o['cost_usd_total']:.2f} total "
                          f"(${o['cost_usd_total'] / max(1, o['attempts']):.3f} per attempt, list prices)")
-    if comparison:
+    if comparison and comparison["verdict"] == "INCOMPLETE":
+        lines += ["", "## Against baseline", "", f"**Verdict: INCOMPLETE** ({comparison['reason']})."]
+    elif comparison:
         c = comparison
         lines += ["", "## Against baseline", "",
                   f"**Verdict: {c['verdict']}**. Change in per-scenario pass rate: "
