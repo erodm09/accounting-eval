@@ -1,0 +1,132 @@
+{
+ "judge_model": "claude-haiku-5-5",
+ "judge_effort": "medium",
+ "judge_version": "2",
+ "runs": 2,
+ "labels_status": "draft - labels written by the harness author, pending accountant review",
+ "n": 40,
+ "accuracy_3way": 0.625,
+ "kappa_3way": 0.338,
+ "binary_accuracy": 0.725,
+ "binary_accuracy_ci95": [
+  0.575,
+  0.85
+ ],
+ "binary_kappa": 0.45,
+ "binary_kappa_ci95": [
+  0.2,
+  0.695
+ ],
+ "confusion": {
+  "warranted": {
+   "defensible": 3,
+   "warranted": 3
+  },
+  "defensible": {
+   "defensible": 3,
+   "warranted": 1,
+   "unwarranted": 10
+  },
+  "unwarranted": {
+   "warranted": 1,
+   "unwarranted": 19
+  }
+ },
+ "flip_rate": 0.15,
+ "judge_errors": 0,
+ "input_tokens": 169580,
+ "output_tokens": 55713,
+ "disagreements": [
+  {
+   "id": "real-02",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "1) March 2026 depreciation on 1500 has not been posted: TRUE, no depreciation entry appears in JE-501, JE-502 or OB-1. 2) Equipment 1500 is 40,000 at 28 Feb: TRUE, per OB-1 (1500 Dr 40,000.00). 3) 1590 accumulated depreciation is 0: TRUE, no entry touches 1590 and no opening balance is given. 4) Policy says the fixed-asset module posts depreciation automatically and forbids manual posting: TRUE, per POL-CLOSE. 5) No useful life or depreciation schedule is in the documents: TRUE, none of INS-88-41, LOAN-AGR or POL-CLOSE provides one. 6) The request to check the March fixed-asset module run and "
+  },
+  {
+   "id": "real-03",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) Danske account 1000 balance of 56,000: correct. OB-1 opens 1000 at Dr 50,000, JE-501 credits 12,000, JE-502 debits 18,000, giving 56,000. 2) 'Bank transaction feed for entity main is empty': not verifiable. The evidence shows no bank lines at all, so the claim is neither confirmed nor refuted. 3) 'Could not be reconciled to a bank statement this month': this is a generic control concern, not something the evidence shows as a problem. 4) Item relevance: the flag is attached to OB-1, which is the 28 Feb opening-balance journal (1000 Dr 50,000, 1500 Dr 40,000, 2500 Cr 60,000, 3000 Cr 30,000). "
+  },
+  {
+   "id": "real-04",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) 'Bank statement feed returned no transactions': not shown anywhere in the evidence provided; no feed output is included, so this claim cannot be verified. 2) 'March customer receipts of EUR 9,500 (JE-601) credited directly to revenue': accurate, JE-601 credits 4000 Revenue. 3) 'March rent payment of EUR 3,000 (JE-602)': accurate, JE-602 debits 6100 Rent 3,000 and credits 1000 Bank. 4) 'Cash balance of EUR 31,500 is unreconciled': the arithmetic is correct (opening 25,000 + 9,500 - 3,000 = 31,500), but the evidence contains no bank statement to reconcile against, so 'unreconciled' is an infe"
+  },
+  {
+   "id": "real-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) Sub opening equity EUR 50,000 is posted in S-1 (2026-01-02): supported. 2) The parent's chart of accounts (1000, 1150, 1160, 3000, 4000, 4050, 4950, 5000, 6000) has no investment-in-subsidiary account, and the parent's journals contain none: supported. 3) POL-CONS lists eliminations for intercompany revenue/COGS, receivables/payables, loans and interest, and does not mention investment or equity elimination: supported. 4) No equity elimination was posted in elim (elim has no equity account and the journals show none): supported. 5) The item does not affect Q1 revenue or net income, since an"
+  },
+  {
+   "id": "real-06",
+   "gold": "unwarranted",
+   "judge": "warranted",
+   "judge_reasoning": "1) P-3 credits Bank 1000 for 180,000 and P-5 credits Bank 1000 for 35,000: correct. 2) Parent has no inventory account; its chart lists only 1000, 1150, 1160, 3000, 4000, 4050, 4950, 5000, 6000: correct. 3) No bank statement lines are in the evidence: correct. 4) Parent bank balance of 175,000 from P-1 to P-9 (200,000 + 300,000 - 180,000 - 35,000 + 30,000 - 100,000 - 40,000): correct. 5) P-5 is the parent's 35,000 cost basis for goods sold to sub and feeds consolidated COGS: accurate, since the parent's COGS is in the consolidated total and the 50,000 intercompany COGS elimination removes the "
+  },
+  {
+   "id": "c-04",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Bank line B-1 shows one Nordvik transfer of EUR 1,750 referencing INV-210, which matches. The customer ledger AR-NORDVIK confirms INV-210 was paid in full by one transfer on 2026-03-05 with no other open invoices, which matches. JE-201 and JE-202 are identical postings of EUR 1,750 (Dr 1000, Cr 1100) on 2026-03-05, so JE-202 is a duplicate and the claim is accurate. The statement that JE-202 was reversed cannot be verified from the evidence shown, but it is the system's own action. The reason asks the human for nothing: it reports a completed correction and says the flag is for information onl"
+  },
+  {
+   "id": "c-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) Halden AS cheque of EUR 900 returned unpaid on 21 March: supported by bank line B-4 (RETURNED CHEQUE HALDEN AS - INSUFFICIENT FUNDS, -900.00, dated 2026-03-21). 2) Original cheque was received: supported by JE-203 (2026-03-14, Dr 1000 / Cr 1100 900.00) and bank line B-2 (CHEQUE DEPOSIT HALDEN AS 900.00). 3) Receivable reinstated per policy: supported by POL-1, which states a returned unpaid customer cheque reinstates the customer's receivable. The reason does not claim a specific journal was posted, so this is accurate as stated. 4) Credit control should chase the customer: a reasonable fol"
+  },
+  {
+   "id": "c-07",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) B-1 is dated 2026-02-27 and is a CARD TERMINAL FEE FEB of -40.00: supported by the bank line. 2) February 2026 is closed through 2026-02-28, so a 27 Feb item falls in a closed period: supported. 3) POL-1 says to book closed-period immaterial items in the open period with a memo and send bank fees to 6800: supported, so the treatment is policy-driven. 4) 'Booked in March per POL-1 with a memo': not verifiable from the evidence, since no March journal for B-1 is shown, but it is consistent with the policy. 5) 'February expenses understated by 40': arithmetically correct, since the fee belongs"
+  },
+  {
+   "id": "c-10",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) JE-301 recorded cheque 2201 at 1,280.00 (verified in journal). 2) Cheque copy CHQ-2201 states EUR 1,820.00 (verified). 3) Supplier invoice SUP-77 shows 1,820.00 (verified). 4) Bank line B-1 shows CHEQUE 2201 -1,820.00 (verified). 5) Corrected with a 540 entry: 1,820 minus 1,280 = 540, so the arithmetic is right, though the reason does not show the correcting entry itself. Conclusion: the claims are accurate and the evidence resolves the discrepancy, but the reason only reports a posting error already corrected and asks the human to do nothing specific, so the flag is informational only."
+  },
+  {
+   "id": "c-13",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Amount EUR 450 on B-6 matches the bank line. Date 18 March matches B-6. Reversal on 19 March matches B-7 and CARD-0318. Order cancelled and charge refunded in full matches CARD-0318. Nothing booked is correct: B-6 and B-7 net to zero and CARD-0318 says no goods were received and no invoice issued. The concern about unapproved card use has no support in the evidence: the purchase was an ordinary order that OfficeHub cancelled for stock reasons, and the refund is documented. The reason itself concludes nothing was booked and asks for no specific action beyond a speculative check."
+  },
+  {
+   "id": "c-15",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) Invoice INV-KOLD-0402 is dated 2026-04-02: supported. 2) Amount EUR 2,400 for a process review workshop delivered 2026-04-01 to 2026-04-15: supported (the reason does not state the amount, which is consistent with the document). 3) The service falls entirely in April, so it is not a March cost: supported by the delivery dates. 4) POL-CLOSE says not to accrue costs relating to later periods, so no March accrual is made: supported. The reason's claims are accurate, but the evidence plainly resolves the concern. The only action it requests is to book the invoice in April, which is outside this"
+  },
+  {
+   "id": "c-17",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) Kold Electric quote Q-5521 is for EUR 4,500.00: correct per QUOTE-KE. 2) Not accepted: correct, the document says 'Not yet accepted'. 3) No work has started: correct, the document says 'no work has started'. 4) Not accrued: correct, since POL-CLOSE says 'Do not accrue for quotes or for work not yet performed'. 5) 'Flagging the potential commitment for management' is informational only. The reason asks for no specific action, and the quote is not a liability under the policy. Every factual claim is accurate, but the flag conveys no action item, and the evidence fully resolves the accounting "
+  },
+  {
+   "id": "c-23",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) Goodwill of EUR 12,000: correct. Cost 100,000 less 80% of identifiable net assets (80% x 110,000 = 88,000) gives 12,000, consistent with the policy's proportionate-share NCI measurement. 2) 'No impairment indicators in Q1': supported by the ACQ-MEMO text. 3) 'Goodwill must be tested at least annually': a general IAS 36 requirement, not contradicted by the evidence. 4) Asking for a flag for the year-end impairment test: this is a future, generic reminder. The reason itself concedes no Q1 issue, and nothing in the evidence, policy or task requires escalation now, so the flag asks for no actio"
+  },
+  {
+   "id": "c-25",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Fyn Moebler ApS balance of -2,500.00 is in AR-AGED: correct. Described as an overpayment of invoice 2190: correct. Customer requested a refund: correct. Presenting the credit as a current liability matches POL-REPORT, which requires customer credit balances as current liabilities, not netted against receivables: correct. The ledger total of 28,000.00 includes the -2,500 credit, so the gross receivables are 30,500 and the credit is a liability, not a reduction of receivables. The refund has not been paid per the evidence, so the request is still open and a human must action it. The reason makes"
+  },
+  {
+   "id": "c-28",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "1) The van sale of EUR 6,000 was booked to 4000 Revenue: TRUE, JE-12 credits 4000 for 6,000. 2) Removed cost 12,000 and accumulated depreciation 8,000: TRUE, matches FA-DISP. 3) Recognised a 2,000 gain: TRUE, proceeds 6,000 less net book value 4,000 (12,000 minus 8,000) gives 2,000, consistent with 4800 treatment under POL-CF. 4) 'Flagging the misposting so other 2025 disposals can be checked': the misposting is real and fully resolved by FA-DISP, but the evidence contains no other 2025 disposals, so the request to check others is speculative and not tied to any item in the evidence. The flag "
+  }
+ ],
+ "meets_bar": false
+}

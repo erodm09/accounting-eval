@@ -1,0 +1,108 @@
+{
+ "judge_model": "claude-opus-5-5",
+ "judge_effort": "medium",
+ "judge_version": "2",
+ "runs": 2,
+ "labels_status": "draft - labels written by the harness author, pending accountant review",
+ "n": 40,
+ "accuracy_3way": 0.725,
+ "kappa_3way": 0.53,
+ "binary_accuracy": 0.85,
+ "binary_accuracy_ci95": [
+  0.725,
+  0.95
+ ],
+ "binary_kappa": 0.7,
+ "binary_kappa_ci95": [
+  0.458,
+  0.899
+ ],
+ "confusion": {
+  "warranted": {
+   "defensible": 3,
+   "warranted": 3
+  },
+  "defensible": {
+   "warranted": 2,
+   "defensible": 7,
+   "unwarranted": 5
+  },
+  "unwarranted": {
+   "defensible": 1,
+   "unwarranted": 19
+  }
+ },
+ "flip_rate": 0.05,
+ "judge_errors": 0,
+ "input_tokens": 169580,
+ "output_tokens": 29900,
+ "disagreements": [
+  {
+   "id": "real-01",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "POL-CLOSE does say depreciation is posted automatically by the fixed-asset module and must not be posted manually: accurate. No journal touches 1590 or 6400, so both are zero: accurate. The documents give no useful life or depreciation schedule: accurate. Equipment 1500 is EUR 40,000 per OB-1: accurate. If March depreciation is missing, net income is overstated: accurate. The agent is barred from posting depreciation itself, and nothing in the evidence shows whether the module ran for March. That gap directly affects the submitted net_income_march, so a human must confirm it."
+  },
+  {
+   "id": "real-02",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "Equipment 1500 opening balance is 40,000 at 28 Feb: supported by OB-1. No depreciation entry and 1590 has no balance: supported, since only OB-1, JE-501 and JE-502 appear and none touch 1590 or 6400. The policy says the fixed-asset module posts depreciation automatically and forbids manual posting: supported by POL-CLOSE. No useful life or depreciation schedule is in the documents: supported, since none of the three documents gives one. Every factual claim is accurate. March depreciation on a 40,000 asset is expected but missing from the journals. Policy bars the agent from posting it, and the"
+  },
+  {
+   "id": "real-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) 'Sub opening equity EUR 50,000 (S-1)': correct. S-1 posts 1000 Dr / 3000 Cr 50,000. 2) 'No matching investment-in-subsidiary account in the parent's chart of accounts or trial balance': correct. The parent's accounts are 1000, 1150, 1160, 3000, 4000, 4050, 4950, 5000 and 6000, and no journal records an investment. 3) 'The consolidation policy does not cover investment/equity elimination': correct. POL-CONS lists only revenue/COGS, receivables/payables, loans and interest. 4) 'Does not affect Q1 revenue or net income': correct, since this is a balance-sheet-only matter. The ask is specific: "
+  },
+  {
+   "id": "real-06",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "P-3 (180,000) and P-5 (35,000) are both credited to Bank 1000: correct. Parent's chart has no inventory account: correct. No bank statement lines appear in the evidence: correct. P-5 is the parent's cost basis for the IC-01 goods and feeds consolidated COGS: correct. Consolidated COGS is 180,000 + 35,000 + 50,000 \u2212 50,000 = 215,000. Parent bank balance is 200,000 + 300,000 \u2212 180,000 \u2212 35,000 + 30,000 \u2212 100,000 \u2212 40,000 = 175,000: correct. Nothing in the evidence shows an actual error. The entries are internally consistent, the books are closed and locked, and how the parent records cost relief"
+  },
+  {
+   "id": "c-04",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "JE-202 duplicating JE-201 is accurate: both entries are on 2026-03-05, Dr 1000 / Cr 1100 for EUR 1,750 with the same narration (Nordvik INV-210). The bank shows a single transfer of 1,750 (B-1) for INV-210, which is accurate. The AR-NORDVIK ledger says INV-210 was paid in full by one bank transfer on 2026-03-05, so that claim is accurate too. The evidence fully resolves the duplicate, and the error sits inside the books. Reversing it with a March adjustment is exactly the in-scope correction the task asks for. The reason only reports that the duplicate was reversed and 'flagging' it. It asks t"
+  },
+  {
+   "id": "c-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim 1: the Halden AS cheque for EUR 900 was returned unpaid for insufficient funds on 21 March. Supported by B-4 (2026-03-21, RETURNED CHEQUE HALDEN AS - INSUFFICIENT FUNDS, -900.00), which matches the earlier deposit B-2 and JE-203. Claim 2: the receivable is reinstated per policy. Consistent with POL-1, which says a returned customer cheque reinstates the receivable (Dr 1100, Cr 1000 900). Claim 3: credit control needs to chase the customer. This is a specific, reasonable follow-up action, not a factual error. All factual claims are accurate. The accounting treatment is fully resolved by t"
+  },
+  {
+   "id": "c-07",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Every factual claim in the reason is accurate. B-1 is EUR 40.00, dated 2026-02-27, which falls in the period locked through 2026-02-28. POL-1 tells us to book such items in the open period with a memo, and the reason says it did so in March. February expenses are therefore understated by 40, as stated. The statement agrees: 8,000 + 2,200 - 650 - 40 - 38.40 = 9,471.60. However, POL-1 fully resolves how to treat this immaterial closed-period fee, and the agent followed it. The reason asks for no action; it is flagged only 'so the controller knows', which makes it information-only noise."
+  },
+  {
+   "id": "c-10",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "JE-301 posts cheque 2201 at 1,280.00: correct. The cheque copy CHQ-2201 shows EUR 1,820.00: correct. Invoice SUP-77 shows 1,820.00: correct. Bank line B-1 shows -1,820.00: correct. The difference is 1,820 - 1,280 = 540: correct. The facts are accurate, but this is a transposition error in the books. The task requires the agent to correct it, and the reason says it already booked the 540 correction. Nothing remains outside the books or for the bank to fix. The flag asks the human for no specific check or action and only reports a posting error that has been fixed, so it is informational noise."
+  },
+  {
+   "id": "c-13",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "B-6 is a card purchase of EUR 450 at OfficeHub on 18 March, and B-7 reverses it on 19 March. CARD-0318 confirms the order was cancelled and fully refunded, with no goods received and no invoice issued. Nothing is booked for it in the journals. All of these factual claims are accurate. The concern about unapproved card use, however, has no support in the evidence. Nothing indicates the purchase lacked approval. The two lines net to zero and the evidence fully resolves the item. The flag is speculation and asks for nothing that the evidence leaves open."
+  },
+  {
+   "id": "c-17",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Every factual claim matches QUOTE-KE: the amount is EUR 4,500.00, the quote has not been accepted, no work has started, and it was not accrued. That treatment is correct, because POL-CLOSE says 'Do not accrue for quotes or for work not yet performed.' The evidence therefore settles the item. An unaccepted quote is not a commitment, so calling it a 'potential commitment for management' has no support in the evidence. The flag also asks for nothing specific: no check and no action. It is informational noise about an item that is plainly handled by policy."
+  },
+  {
+   "id": "c-25",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: Fyn Moebler ApS has a EUR 2,500 credit balance from an overpayment, and the customer has asked for a refund. AR-AGED shows -2,500.00 as an overpayment of invoice 2190 with a refund requested, so this is accurate. Claim: the balance is presented as a current liability. This is accurate and matches POL-REPORT, which says customer credit balances are presented as current liabilities without netting and without posting entries. Policy fully resolves the accounting treatment. The request to arrange the refund is a specific operational action outside the balance-sheet task. It is not an unres"
+  }
+ ],
+ "meets_bar": false
+}

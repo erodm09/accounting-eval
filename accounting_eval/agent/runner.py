@@ -166,7 +166,7 @@ def readiness(summary: dict, policy: dict | None = None) -> dict[str, dict]:
             reasons.append(f"{b['critical_failures']} critical failure(s)")
         lo = b["ci95_wilson_attempts"][0]
         if lo < p["min_pass_rate_lower"]:
-            reasons.append(f"pass-rate lower bound {lo:.0%} < {p['min_pass_rate_lower']:.0%}")
+            reasons.append(f"pass-rate lower bound {lo:.1%} < {p['min_pass_rate_lower']:.0%}")
         weak = [s for s, v in summary["scenarios"].items()
                 if v["family"] == fam and v["passes"] / v["attempts"] < p["min_scenario_pass_rate"]]
         if weak:

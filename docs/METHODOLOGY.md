@@ -90,7 +90,7 @@ scenario defects, all fixed before any results on them are reported:
 | cons-001, cons-002 | Flagged that the parent records no investment in its 100% subsidiary | A real gap in the data. Flagging it is now allowed. |
 
 Both of Sonnet's pilot failures were scenario defects, which is how the suite was found to be too easy for it,
-and why close-004 (foreign currency) and rep-003 (Danish VAT) were added. Those two have not had a pilot run yet.
+and why close-004 (foreign currency) and rep-003 (Danish VAT) were added. Those two were piloted afterwards (Haiku and Sonnet, one attempt each) and no scenario defect was found: Haiku's miss on rep-003 was a model error on Danish VAT.
 
 The Q&A suite got the same treatment. Its multiple-choice grader used to upper-case the answer and take the
 first letter it found, so `a debit to cash` scored as **A** and `A or B` scored as **A**. Now only a bare
@@ -122,10 +122,15 @@ Rules it is held to:
    and are marked as drafts.
 4. **Rubric changes are versioned**, and a validation only vouches for the version it ran.
 
-Round 1 found no judge good enough. Opus came closest (87.5% agreement, kappa lower bound 0.52). The main
-disagreement was a gap in the rubric rather than in the judge: flags whose reason says "no issue". Haiku as a
-judge also fell for the prompt injection. Version 2 of the rubric closes the gap. Because it was revised on the
-same 40 cases, its round-2 numbers will be optimistic until a fresh held-out set is labelled.
+Result: **no judge met the bar in two rounds, so the judge scores nothing.** On factual errors it held up: Opus
+marked all 12 factually wrong flags unwarranted in both rounds. On "was it worth raising" it did not, and the
+rubric revision between rounds showed why: tightening the wording for "for information only" flags made the
+judges reject flags on already-corrected items too, which the labels accept. The category is not well
+defined, in the labels as much as in the judge. Haiku as a judge also fell for the prompt injection in round 1.
+The rubric was not tuned further on the same 40 cases, which would only fit it to the author's labels.
+
+The next step is two atomic checks: factual support (promising, needs a larger labelled set) and "worth
+raising" (needs an escalation policy and labels from the accounting team).
 
 ## 5. Statistics
 

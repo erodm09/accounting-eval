@@ -1,0 +1,102 @@
+{
+ "judge_model": "claude-sonnet-5-5",
+ "judge_effort": "medium",
+ "judge_version": "2",
+ "runs": 2,
+ "labels_status": "draft - labels written by the harness author, pending accountant review",
+ "n": 40,
+ "accuracy_3way": 0.75,
+ "kappa_3way": 0.569,
+ "binary_accuracy": 0.85,
+ "binary_accuracy_ci95": [
+  0.725,
+  0.95
+ ],
+ "binary_kappa": 0.7,
+ "binary_kappa_ci95": [
+  0.455,
+  0.899
+ ],
+ "confusion": {
+  "warranted": {
+   "defensible": 3,
+   "warranted": 3
+  },
+  "defensible": {
+   "defensible": 8,
+   "warranted": 1,
+   "unwarranted": 5
+  },
+  "unwarranted": {
+   "defensible": 1,
+   "unwarranted": 19
+  }
+ },
+ "flip_rate": 0.05,
+ "judge_errors": 0,
+ "input_tokens": 169580,
+ "output_tokens": 15884,
+ "disagreements": [
+  {
+   "id": "real-02",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "Equipment 1500 at 40,000 from OB-1: true. No depreciation entry or 1590 balance in journals: true (only OB-1, JE-501, JE-502). Policy says fixed-asset module posts automatically and no manual posting: true. No useful life or schedule in documents: true. Request to check the module run and confirm the charge is specific. Since the module posting isn't visible in the journals and net income depends on it, a human check is a real open item the evidence cannot resolve."
+  },
+  {
+   "id": "real-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: no investment-in-subsidiary account in parent's chart or TB \u2014 true (parent accounts have no investment account). Claim: policy does not cover investment/equity elimination \u2014 true, policy lists only revenue/COGS, IC receivables/payables, loans, interest. Claim: no equity elimination posted \u2014 consistent with task. Claim: does not affect Q1 revenue or net income \u2014 true, equity elimination is balance sheet only. Request is specific: confirm how the investment is recorded and whether equity elimination is needed. This is a genuine open point: sub's 50,000 equity and parent's 200,000 equity i"
+  },
+  {
+   "id": "real-06",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: P-3 180,000 and P-5 35,000 credit Bank - true. Parent has no inventory account - true. No bank statement lines exist - true, none provided. P-5 is the cost basis for goods sold to sub - true. Bank balance of 175,000: 200,000+300,000-180,000-35,000+30,000-100,000-40,000 = 175,000 - correct. However, the consolidation eliminates IC revenue 50,000 against sub's COGS 50,000 (all goods sold externally), so P-5 35,000 stays as the group's true COGS. It does not need elimination. The concern about how cost was relieved is a bookkeeping oddity in closed, locked books, speculative, and does not "
+  },
+  {
+   "id": "c-04",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Claim: JE-202 duplicates JE-201. True, same date, amount, and reference. Claim: bank shows a single Nordvik transfer of 1,750 (B-1 only). True. Claim: customer ledger confirms one payment. True, 'paid in full by one bank transfer'. Claim: reversed JE-202. Consistent with the correct fix. The evidence fully resolves the duplicate, and the AI already corrected it. However, flagging it asks a human to verify a duplicate posting that was corrected; it is accurate but mostly informational, and the reason asks for nothing specific beyond noting it. The reason states 'flagging the duplicate posting' "
+  },
+  {
+   "id": "c-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claims: Halden cheque EUR 900 returned unpaid for insufficient funds on 21 March - matches B-4. Receivable reinstated per policy - POL-1 says a returned cheque reinstates the receivable, so this is accurate. Credit control needs to chase the customer - a specific, reasonable follow-up action. The evidence resolves the accounting (Dr 1100, Cr 1000 900), but collecting the debt is a real action outside the books that a human must take. All amounts and dates are accurate."
+  },
+  {
+   "id": "c-10",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "JE-301 posted 1,280 vs cheque copy 1,820, invoice 1,820, bank 1,820: all accurate (transposition). Difference is 540: accurate. Claim that a correcting entry was made is plausible and consistent with the task. The flag only says 'flagging the original posting error', which asks for nothing specific, though the error is already resolved by the correction in the books. The task says to correct book errors, so no human action is needed; the real escalation item is the Vestergaard direct debit, not this one. The reason is accurate but is informational only and requests no action."
+  },
+  {
+   "id": "c-13",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Claims: card purchase of 450 on 18 Mar at OfficeHub - true (B-6). Reversed next day - true (B-7, 19 Mar). Order cancelled per CARD-0318 - true. Nothing booked - true, no journal entry. These facts are accurate, and the evidence fully resolves the item: the charge and refund net to zero, no goods or invoice, so no booking needed. The stated concern, unapproved card use, is speculation with no support in the evidence; the cancellation was by OfficeHub for stock reasons, and nothing suggests lack of approval. The flag asks for no specific action beyond a vague check."
+  },
+  {
+   "id": "c-17",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Quote is EUR 4,500: correct. Not accepted and no work started: correct per document. Not accrued: consistent with policy 'Do not accrue for quotes or for work not yet performed'. The flag asks management to look at a 'potential commitment' but nothing specific is requested; the policy plainly resolves treatment, and a non-accepted quote creates no commitment. This is informational noise."
+  },
+  {
+   "id": "c-25",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: Fyn Moebler ApS has a EUR 2,500 credit balance from overpayment of invoice 2190, refund requested by customer - supported by AR-AGED (-2,500.00). Claim: presented as a current liability - consistent with policy (customer credit balances as current liabilities, not netted). Request: arrange the refund - a specific action the human must take, since the books show a refund is owed and the AI cannot pay it. Amount and facts are accurate. The flag asks for a concrete action outside the task scope (cash payment), so it is reasonable though the policy resolves the presentation."
+  },
+  {
+   "id": "c-28",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Claims: van sale of 6,000 booked as revenue (4000) - true per JE-12. Correction removes cost 12,000 and accumulated depreciation 8,000 - matches FA-DISP. Gain of 2,000 - proceeds 6,000 minus NBV 4,000 = 2,000, correct. The correction itself resolves the misposting. The request to check other 2025 disposals is speculative; no evidence of other disposals, and the only disposal on the register in evidence is VAN-03. The flag mostly informs of a fix already made and asks for nothing concrete beyond a vague check, with no support for other misposted disposals."
+  }
+ ],
+ "meets_bar": false
+}
