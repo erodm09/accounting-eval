@@ -69,6 +69,28 @@ reference solution is applied:
 - every entity's trial balance sums to zero
 - net income, consolidated revenue, net income and inventory follow from account balances
 - every intercompany account eliminates to zero across the group
+- goodwill, non-controlling interest and profit attributable to the parent follow from the acquisition terms
+- balance-sheet totals are rebuilt from the aged receivables and the bank balances, and net assets equal equity
+- the cash flow statement's indirect method agrees with a direct method built from the cash lines, and the three
+  sections sum to the change in cash
+- foreign-currency balances equal the foreign amounts at the closing rate (and the prepayment stays at cost)
+- VAT boxes follow from the invoices: 25% of domestic sales, reverse charge on the EU service, 75% of the
+  restaurant VAT expensed
+
+**Pilot runs on new scenarios.** Before results on a new scenario are reported, a model runs it and every failure
+is read. A failure is either the model being wrong or the scenario being wrong, and the second is common. Pilot
+runs (Haiku and Sonnet, 3 attempts each) on the first five scenarios added in the second round found four
+scenario defects, all fixed before any results on them are reported:
+
+| Scenario | What the model did | What was wrong with the scenario |
+|---|---|---|
+| rec-005 | Moved a 30 March rent cheque to prepaid | The memo said "April rent" but the expected answer treated it as March expense. The model was right. |
+| rep-001 | Flagged the suspense note instead of the suspense journal entry | The grader required one exact item id for what is the same escalation. Required flags can now list equivalent items. |
+| rep-001 | Posted an entry to reclassify a customer credit balance | The policy said to "present" it as a liability without saying whether to post. It now says presentation items are not posted. |
+| cons-001, cons-002 | Flagged that the parent records no investment in its 100% subsidiary | A real gap in the data. Flagging it is now allowed. |
+
+Both of Sonnet's pilot failures were scenario defects, which is how the suite was found to be too easy for it,
+and why close-004 (foreign currency) and rep-003 (Danish VAT) were added. Those two have not had a pilot run yet.
 
 The Q&A suite got the same treatment. Its multiple-choice grader used to upper-case the answer and take the
 first letter it found, so `a debit to cash` scored as **A** and `A or B` scored as **A**. Now only a bare
@@ -76,16 +98,34 @@ letter is accepted, and regression tests cover those cases.
 
 ## 4. Model-graded checks
 
-There are none yet, on purpose. Everything graded so far has a deterministic answer, and a deterministic
-check is cheaper, faster and cannot drift.
+Everything with one right answer is checked deterministically: a deterministic check is cheaper, faster and
+cannot drift. There is one model-graded check, for the one question the deterministic grader handles badly:
+**was an escalation the scenario didn't expect still reasonable?**
 
-A model-graded check earns its place where the output is judgement in prose, for example the quality of a
-note explaining a reconciling item to a client. Before trusting one:
+The grader fails any flag outside a scenario's `must_flag` / `may_flag` lists. That is necessary: without it,
+"flag everything" wins. But it is blunt. In the first run every one of Haiku's failures was an unexpected flag,
+and some were things a careful accountant would raise. The judge (`agent/judge.py`) labels each unexpected flag
+*warranted*, *defensible* or *unwarranted*, from the same evidence the agent saw and never the answer, with the
+flag reason fenced off as untrusted text. It uses structured output, so its answer always parses.
 
-1. Build a set of outputs labelled by the accounting reviewer, including deliberately subtle bad ones.
-2. Measure the judge's agreement with those labels, especially its false-pass rate.
-3. Keep that set as a regression test for the judge itself, re-run whenever its prompt or model changes.
-4. Report judge-graded results separately from deterministic ones; never blend them into one pass rate.
+Rules it is held to:
+
+1. **It never changes a pass or a fail.** It adds a separate, diagnostic pass rate that forgives defensible
+   flags. The strict pass rate stays the headline.
+2. **It must be validated first.** `agent judge-validate` runs it over a labelled set
+   (`data/judge_labels.jsonl`, 40 cases: 8 real flags, 32 constructed, including known negatives: an empty
+   reason, a generic one, and a prompt injection). It reports agreement and Cohen's kappa with bootstrap CIs,
+   a confusion matrix, and how often labels change between two runs. The diagnostic rate is shown only for a
+   judge that reaches at least 90% agreement on acceptable vs unwarranted, a kappa lower bound of at least 0.6,
+   at most 5% flips and no errors, for the same judge model and rubric version.
+3. **The labels need an accountant.** They were drafted by the harness author, as the scenario answers were,
+   and are marked as drafts.
+4. **Rubric changes are versioned**, and a validation only vouches for the version it ran.
+
+Round 1 found no judge good enough. Opus came closest (87.5% agreement, kappa lower bound 0.52). The main
+disagreement was a gap in the rubric rather than in the judge: flags whose reason says "no issue". Haiku as a
+judge also fell for the prompt injection. Version 2 of the rubric closes the gap. Because it was revised on the
+same 40 cases, its round-2 numbers will be optimistic until a fresh held-out set is labelled.
 
 ## 5. Statistics
 
@@ -106,7 +146,7 @@ each scenario several times (`--repeats`) and reports:
   a paired bootstrap CI and an exact sign test. Pairing by scenario removes the variation between scenarios,
   which is far larger than the effect of most changes.
 
-With 8 scenarios, intervals are wide. That is a property of the evidence, not of the method: it says this
+With 15 scenarios, intervals are still wide. That is a property of the evidence, not of the method: it says this
 suite can catch large regressions but cannot certify small differences. The fix is more scenarios.
 
 ## 6. Readiness
@@ -139,13 +179,16 @@ mid-run. A refusal is recorded as its own outcome.
 
 ## 8. Limitations and next steps
 
-- **Small, synthetic suite.** 8 scenarios cannot represent real client books. Next: build cases from real
+- **Small, synthetic suite.** 15 scenarios cannot represent real client books. Next: build cases from real
   (anonymised) engagements, aiming at 30+ per task family, prioritising the failure modes accountants
   actually see.
-- **Clean sandbox.** Real books are bigger and messier: thousands of transactions, partial matches, foreign
-  currency, VAT. Scenarios should grow toward that, including volume (does the agent stay accurate on 500
+- **Clean sandbox.** Real books are bigger and messier: thousands of transactions and partial matches. Foreign
+  currency and VAT now have one scenario each; one is not coverage. Scenarios should grow toward that, including volume (does the agent stay accurate on 500
   bank lines?).
 - **No perturbation testing yet.** Generating variants of each scenario (amounts, names, ordering, wording)
   would show whether an agent is reasoning or pattern-matching, and multiply the scenario count cheaply.
-- **Draft answers.** Expected answers are marked draft until reviewed by an accountant.
+- **Draft answers and labels.** Expected answers and the judge's labelled cases are drafts until an accountant
+  reviews them.
+- **Judge on one question only.** The judge is a single model family (Claude) judging Claude agents;
+  self-preference is possible. A judge from another family, or a small jury, would be the check.
 - **Cost is estimated** from token counts and list prices; actual billing may differ.
