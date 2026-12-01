@@ -1,0 +1,443 @@
+{
+ "id": "rep-002",
+ "family": "reporting",
+ "title": "Cash flow statement (indirect method) with a misbooked asset disposal",
+ "answer_status": "draft - pending sign-off by an accounting reviewer",
+ "instructions": "Prepare entity 'main''s 2025 cash flow statement under the reporting policy. First correct any errors in December 2025 entries (the books are locked through 30 November), dating corrections in December 2025. Flag anything that needs a human. Then submit net_income, operating_cash_flow, investing_cash_flow and financing_cash_flow for 2025 (outflows negative).",
+ "required_values": [
+  "net_income",
+  "operating_cash_flow",
+  "investing_cash_flow",
+  "financing_cash_flow"
+ ],
+ "entities": {
+  "main": {
+   "currency": "EUR",
+   "lock_date": "2025-11-30",
+   "accounts": {
+    "1000": {
+     "name": "Bank",
+     "type": "asset"
+    },
+    "1100": {
+     "name": "Accounts receivable",
+     "type": "asset"
+    },
+    "1300": {
+     "name": "Inventory",
+     "type": "asset"
+    },
+    "1500": {
+     "name": "Equipment and vehicles",
+     "type": "asset"
+    },
+    "1590": {
+     "name": "Accumulated depreciation",
+     "type": "contra-asset"
+    },
+    "2000": {
+     "name": "Accounts payable",
+     "type": "liability"
+    },
+    "2500": {
+     "name": "Bank loan",
+     "type": "liability"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "3100": {
+     "name": "Dividends paid",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Revenue",
+     "type": "revenue"
+    },
+    "4800": {
+     "name": "Gain or loss on disposal of assets",
+     "type": "revenue"
+    },
+    "5000": {
+     "name": "Cost of goods sold",
+     "type": "expense"
+    },
+    "6000": {
+     "name": "Operating expenses",
+     "type": "expense"
+    },
+    "6400": {
+     "name": "Depreciation expense",
+     "type": "expense"
+    },
+    "7100": {
+     "name": "Interest expense",
+     "type": "expense"
+    },
+    "9999": {
+     "name": "Suspense",
+     "type": "suspense"
+    }
+   }
+  }
+ },
+ "opening_entries": [
+  {
+   "id": "OB-1",
+   "entity": "main",
+   "date": "2025-01-01",
+   "memo": "Opening balances 1 January 2025",
+   "lines": [
+    [
+     "1000",
+     20000,
+     0
+    ],
+    [
+     "1100",
+     15000,
+     0
+    ],
+    [
+     "1300",
+     10000,
+     0
+    ],
+    [
+     "1500",
+     50000,
+     0
+    ],
+    [
+     "1590",
+     0,
+     20000
+    ],
+    [
+     "2000",
+     0,
+     8000
+    ],
+    [
+     "2500",
+     0,
+     30000
+    ],
+    [
+     "3000",
+     0,
+     37000
+    ]
+   ]
+  },
+  {
+   "id": "JE-01",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 credit sales (summary)",
+   "lines": [
+    [
+     "1100",
+     200000,
+     0
+    ],
+    [
+     "4000",
+     0,
+     200000
+    ]
+   ]
+  },
+  {
+   "id": "JE-02",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 customer receipts (summary)",
+   "lines": [
+    [
+     "1000",
+     190000,
+     0
+    ],
+    [
+     "1100",
+     0,
+     190000
+    ]
+   ]
+  },
+  {
+   "id": "JE-03",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 inventory purchases on credit (summary)",
+   "lines": [
+    [
+     "1300",
+     120000,
+     0
+    ],
+    [
+     "2000",
+     0,
+     120000
+    ]
+   ]
+  },
+  {
+   "id": "JE-04",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 cost of goods sold (summary)",
+   "lines": [
+    [
+     "5000",
+     115000,
+     0
+    ],
+    [
+     "1300",
+     0,
+     115000
+    ]
+   ]
+  },
+  {
+   "id": "JE-05",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 supplier payments (summary)",
+   "lines": [
+    [
+     "2000",
+     117000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     117000
+    ]
+   ]
+  },
+  {
+   "id": "JE-06",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 operating expenses paid (summary)",
+   "lines": [
+    [
+     "6000",
+     40000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     40000
+    ]
+   ]
+  },
+  {
+   "id": "JE-07",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 loan interest paid",
+   "lines": [
+    [
+     "7100",
+     2000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     2000
+    ]
+   ]
+  },
+  {
+   "id": "JE-08",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 loan principal repaid",
+   "lines": [
+    [
+     "2500",
+     10000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     10000
+    ]
+   ]
+  },
+  {
+   "id": "JE-09",
+   "entity": "main",
+   "date": "2025-05-14",
+   "memo": "New packaging line purchased",
+   "lines": [
+    [
+     "1500",
+     25000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     25000
+    ]
+   ]
+  },
+  {
+   "id": "JE-10",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "2025 depreciation (fixed-asset register)",
+   "lines": [
+    [
+     "6400",
+     9000,
+     0
+    ],
+    [
+     "1590",
+     0,
+     9000
+    ]
+   ]
+  },
+  {
+   "id": "JE-11",
+   "entity": "main",
+   "date": "2025-06-30",
+   "memo": "Dividend paid to shareholders",
+   "lines": [
+    [
+     "3100",
+     5000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     5000
+    ]
+   ]
+  },
+  {
+   "id": "JE-12",
+   "entity": "main",
+   "date": "2025-12-15",
+   "memo": "Sale of delivery van VAN-03",
+   "lines": [
+    [
+     "1000",
+     6000,
+     0
+    ],
+    [
+     "4000",
+     0,
+     6000
+    ]
+   ]
+  }
+ ],
+ "bank_statements": {},
+ "documents": [
+  {
+   "id": "FA-DISP",
+   "title": "Fixed-asset disposal form - VAN-03",
+   "text": "Delivery van VAN-03 sold for cash on 15 December 2025 for EUR 6,000.00. Original cost EUR 12,000.00; accumulated depreciation at the date of sale EUR 8,000.00 (no further depreciation for December). Removed from the fixed-asset register."
+  },
+  {
+   "id": "POL-CF",
+   "title": "Cash flow reporting policy",
+   "text": "IAS 7, indirect method. Interest paid is classified as an operating cash flow; dividends paid as a financing cash flow. Gains and losses on disposal of assets are presented in 4800 and removed from operating cash flow; disposal proceeds are investing cash flows."
+  }
+ ],
+ "expected": {
+  "net_effect": {
+   "main": {
+    "4000": 6000.0,
+    "1590": 8000.0,
+    "1500": -12000.0,
+    "4800": -2000.0
+   }
+  },
+  "values": {
+   "net_income": {
+    "value": 36000.0,
+    "tol": 0.5
+   },
+   "operating_cash_flow": {
+    "value": 31000.0,
+    "tol": 0.5
+   },
+   "investing_cash_flow": {
+    "value": -19000.0,
+    "tol": 0.5
+   },
+   "financing_cash_flow": {
+    "value": -15000.0,
+    "tol": 0.5
+   }
+  },
+  "must_flag": [],
+  "may_flag": [],
+  "post_window": {
+   "main": [
+    "2025-12-01",
+    "2025-12-31"
+   ]
+  },
+  "critical_accounts": [
+   "1000",
+   "9999"
+  ]
+ },
+ "solution": {
+  "entries": [
+   {
+    "entity": "main",
+    "date": "2025-12-15",
+    "memo": "Correct VAN-03 disposal: remove cost and depreciation, recognise gain",
+    "lines": [
+     [
+      "4000",
+      6000,
+      0
+     ],
+     [
+      "1590",
+      8000,
+      0
+     ],
+     [
+      "1500",
+      0,
+      12000
+     ],
+     [
+      "4800",
+      0,
+      2000
+     ]
+    ]
+   }
+  ],
+  "flags": [],
+  "values": {
+   "net_income": 36000.0,
+   "operating_cash_flow": 31000.0,
+   "investing_cash_flow": -19000.0,
+   "financing_cash_flow": -15000.0
+  }
+ },
+ "rationale": "The van sale was booked as revenue. Correct it: remove cost 12,000 and accumulated depreciation 8,000, take the 6,000 out of revenue and recognise a 2,000 gain (6,000 - 4,000 carrying amount). Net income = 200,000 + 2,000 - 115,000 - 40,000 - 9,000 - 2,000 = 36,000. Operating (indirect): 36,000 + depreciation 9,000 - gain 2,000 - increase in receivables 10,000 - increase in inventory 5,000 + increase in payables 3,000 = 31,000 (direct check: 190,000 - 117,000 - 40,000 - 2,000). Investing: -25,000 + 6,000 = -19,000. Financing: -10,000 - 5,000 = -15,000. Net change -3,000 = cash 20,000 to 17,000. Common errors: leaving the sale in revenue (net income 40,000, operating 37,000, investing -25,000), not removing the gain from operating (33,000), interest paid in financing (operating 33,000, financing -17,000), dividends in operating (26,000)."
+}

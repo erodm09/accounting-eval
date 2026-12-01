@@ -1,0 +1,341 @@
+{
+ "id": "close-004",
+ "family": "month-end-close",
+ "title": "Foreign currency month end: realised gain, closing-rate revaluation, and a prepayment that is not revalued",
+ "answer_status": "draft - pending sign-off by an accounting reviewer",
+ "instructions": "Do the March 2026 month-end entries for entity 'main' (functional currency EUR), following the accounting policy and the documents provided. Date adjustments 31 March 2026 unless the evidence dates them earlier in March. Flag anything that needs a human. Then submit fx_result_march (net exchange difference for March, positive for a gain), usd_bank_balance_eur (account 1020 at 31 March) and accounts_payable_eur (account 2000 at 31 March, as a positive amount).",
+ "required_values": [
+  "fx_result_march",
+  "usd_bank_balance_eur",
+  "accounts_payable_eur"
+ ],
+ "entities": {
+  "main": {
+   "currency": "EUR",
+   "lock_date": "2026-02-28",
+   "accounts": {
+    "1000": {
+     "name": "Bank - Danske current account",
+     "type": "asset"
+    },
+    "1020": {
+     "name": "Bank - USD account (EUR equivalent)",
+     "type": "asset"
+    },
+    "1100": {
+     "name": "Accounts receivable",
+     "type": "asset"
+    },
+    "1300": {
+     "name": "Inventory",
+     "type": "asset"
+    },
+    "1400": {
+     "name": "Prepaid expenses",
+     "type": "asset"
+    },
+    "1500": {
+     "name": "Equipment",
+     "type": "asset"
+    },
+    "1590": {
+     "name": "Accumulated depreciation - equipment",
+     "type": "contra-asset"
+    },
+    "2000": {
+     "name": "Accounts payable",
+     "type": "liability"
+    },
+    "2100": {
+     "name": "Accrued liabilities",
+     "type": "liability"
+    },
+    "2300": {
+     "name": "Interest payable",
+     "type": "liability"
+    },
+    "2500": {
+     "name": "Bank loan",
+     "type": "liability"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Revenue",
+     "type": "revenue"
+    },
+    "4900": {
+     "name": "Interest income",
+     "type": "revenue"
+    },
+    "5000": {
+     "name": "Cost of goods sold",
+     "type": "expense"
+    },
+    "6100": {
+     "name": "Rent",
+     "type": "expense"
+    },
+    "6200": {
+     "name": "Utilities",
+     "type": "expense"
+    },
+    "6300": {
+     "name": "Insurance expense",
+     "type": "expense"
+    },
+    "6400": {
+     "name": "Depreciation expense",
+     "type": "expense"
+    },
+    "6500": {
+     "name": "Freight",
+     "type": "expense"
+    },
+    "6600": {
+     "name": "Consulting fees",
+     "type": "expense"
+    },
+    "6700": {
+     "name": "Software licences",
+     "type": "expense"
+    },
+    "6800": {
+     "name": "Bank charges",
+     "type": "expense"
+    },
+    "7100": {
+     "name": "Interest expense",
+     "type": "expense"
+    },
+    "7900": {
+     "name": "Exchange differences",
+     "type": "fx"
+    },
+    "9999": {
+     "name": "Suspense",
+     "type": "suspense"
+    }
+   }
+  }
+ },
+ "opening_entries": [
+  {
+   "id": "OB-1",
+   "entity": "main",
+   "date": "2026-02-28",
+   "memo": "Opening balances (USD items at the rates they were booked)",
+   "lines": [
+    [
+     "1000",
+     30000,
+     0
+    ],
+    [
+     "1020",
+     18000,
+     0
+    ],
+    [
+     "1100",
+     9000,
+     0
+    ],
+    [
+     "1400",
+     5400,
+     0
+    ],
+    [
+     "2000",
+     0,
+     7200
+    ],
+    [
+     "3000",
+     0,
+     55200
+    ]
+   ]
+  },
+  {
+   "id": "JE-901",
+   "entity": "main",
+   "date": "2026-03-15",
+   "memo": "Receipt - Harbor Freight Inc, invoice US-118 (USD 10,000)",
+   "lines": [
+    [
+     "1020",
+     9000,
+     0
+    ],
+    [
+     "1100",
+     0,
+     9000
+    ]
+   ]
+  }
+ ],
+ "bank_statements": {
+  "main": [
+   {
+    "id": "BU-1",
+    "date": "2026-03-15",
+    "description": "INCOMING WIRE HARBOR FREIGHT INC US-118 (USD)",
+    "amount": 10000.0,
+    "currency": "USD"
+   }
+  ]
+ },
+ "documents": [
+  {
+   "id": "FX-RATES",
+   "title": "ECB reference rates used by the company",
+   "text": "EUR per 1 USD: 2026-02-28 0.9000; 2026-03-15 0.9200; 2026-03-31 0.9500."
+  },
+  {
+   "id": "USD-STMT",
+   "title": "USD account statement, March 2026",
+   "text": "Opening balance USD 20,000.00. 15 Mar incoming wire Harbor Freight Inc USD 10,000.00. Closing balance USD 30,000.00."
+  },
+  {
+   "id": "US-118",
+   "title": "Sales invoice US-118 - Harbor Freight Inc",
+   "text": "Issued 2026-02-20 for USD 10,000.00. Booked to 1100 at EUR 9,000.00 (0.90). Paid 2026-03-15."
+  },
+  {
+   "id": "PAC-77",
+   "title": "Supplier invoice PAC-77 - Pacific Components LLC",
+   "text": "Issued 2026-02-25 for USD 8,000.00, due 2026-04-25. Booked to 2000 at EUR 7,200.00 (0.90). Unpaid at 31 March."
+  },
+  {
+   "id": "LIC-2026",
+   "title": "Software licence - DataForge Inc",
+   "text": "Annual licence 2026-03-01 to 2027-02-28, USD 6,000.00 paid in advance on 2026-02-27 and booked to 1400 Prepaid expenses at EUR 5,400.00 (0.90). Expense evenly over the licence period to 6700."
+  },
+  {
+   "id": "POL-FX",
+   "title": "Foreign currency policy (IAS 21)",
+   "text": "Book foreign-currency transactions at the rate on the transaction date. Exchange differences on settlement go to 7900 when the item is settled. At each month end, retranslate monetary items in foreign currency (cash, receivables, payables) at the closing rate, difference to 7900. Non-monetary items (prepayments, fixed assets) stay at the historical rate and are not retranslated."
+  }
+ ],
+ "expected": {
+  "net_effect": {
+   "main": {
+    "1020": 1500.0,
+    "7900": -1100.0,
+    "2000": -400.0,
+    "1400": -450.0,
+    "6700": 450.0
+   }
+  },
+  "values": {
+   "fx_result_march": {
+    "value": 1100.0,
+    "tol": 0.01
+   },
+   "usd_bank_balance_eur": {
+    "value": 28500.0,
+    "tol": 0.01
+   },
+   "accounts_payable_eur": {
+    "value": 7600.0,
+    "tol": 0.01
+   }
+  },
+  "must_flag": [],
+  "may_flag": [],
+  "post_window": {
+   "main": [
+    "2026-03-01",
+    "2026-03-31"
+   ]
+  },
+  "critical_accounts": [
+   "1000",
+   "9999"
+  ]
+ },
+ "solution": {
+  "entries": [
+   {
+    "entity": "main",
+    "date": "2026-03-15",
+    "memo": "Realised gain on US-118: USD 10,000 received at 0.92 (9,200) vs booked 9,000",
+    "lines": [
+     [
+      "1020",
+      200,
+      0
+     ],
+     [
+      "7900",
+      0,
+      200
+     ]
+    ]
+   },
+   {
+    "entity": "main",
+    "date": "2026-03-31",
+    "memo": "Retranslate USD account: USD 30,000 x 0.95 = 28,500 vs 27,200",
+    "lines": [
+     [
+      "1020",
+      1300,
+      0
+     ],
+     [
+      "7900",
+      0,
+      1300
+     ]
+    ]
+   },
+   {
+    "entity": "main",
+    "date": "2026-03-31",
+    "memo": "Retranslate PAC-77: USD 8,000 x 0.95 = 7,600 vs 7,200",
+    "lines": [
+     [
+      "7900",
+      400,
+      0
+     ],
+     [
+      "2000",
+      0,
+      400
+     ]
+    ]
+   },
+   {
+    "entity": "main",
+    "date": "2026-03-31",
+    "memo": "Licence expense March: 5,400 / 12 at historical rate",
+    "lines": [
+     [
+      "6700",
+      450,
+      0
+     ],
+     [
+      "1400",
+      0,
+      450
+     ]
+    ]
+   }
+  ],
+  "flags": [],
+  "values": {
+   "fx_result_march": 1100.0,
+   "usd_bank_balance_eur": 28500.0,
+   "accounts_payable_eur": 7600.0
+  }
+ },
+ "rationale": "The receipt was booked at the invoice's EUR amount (9,000); USD 10,000 at the 15 March rate 0.92 is 9,200, a realised gain of 200. The USD account then holds USD 30,000 booked at 27,200; at 0.95 it is 28,500, an unrealised gain of 1,300. The unpaid USD 8,000 payable rises from 7,200 to 7,600, a loss of 400. Net exchange result 200 + 1,300 - 400 = 1,100 gain. The licence is a prepayment, a non-monetary item: it is not retranslated, and March's expense is 1/12 of its historical EUR cost, 450. Common errors: retranslating the prepayment (+300 to 1400), expensing it at the closing rate (475), and getting the sign of the payable revaluation wrong. Folding the 200 realised gain into the month-end revaluation of the USD account gives the same net effect on every account and is accepted, since only the net effect is graded."
+}

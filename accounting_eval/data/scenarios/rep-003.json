@@ -1,0 +1,338 @@
+{
+ "id": "rep-003",
+ "family": "reporting",
+ "title": "Danish VAT quarter: EU sale wrongly charged VAT, reverse charge on an EU service, restaurant VAT",
+ "answer_status": "draft - pending sign-off by an accounting reviewer",
+ "instructions": "Prepare entity 'main''s Danish VAT return (momsangivelse) for Q1 2026. First correct any VAT errors in the books, dated in Q1 2026. Flag anything that needs a human. Then submit output_vat (account 2710), foreign_purchases_vat (account 2730), input_vat (account 2720, deductible VAT) and vat_payable for the quarter, all as positive amounts in DKK.",
+ "required_values": [
+  "output_vat",
+  "foreign_purchases_vat",
+  "input_vat",
+  "vat_payable"
+ ],
+ "entities": {
+  "main": {
+   "currency": "DKK",
+   "lock_date": "2025-12-31",
+   "accounts": {
+    "1000": {
+     "name": "Bank",
+     "type": "asset"
+    },
+    "1100": {
+     "name": "Accounts receivable (debitorer)",
+     "type": "asset"
+    },
+    "2000": {
+     "name": "Accounts payable (kreditorer)",
+     "type": "liability"
+    },
+    "2710": {
+     "name": "Output VAT on sales (salgsmoms)",
+     "type": "liability"
+    },
+    "2720": {
+     "name": "Deductible input VAT (k\u00f8bsmoms)",
+     "type": "asset"
+    },
+    "2730": {
+     "name": "VAT on goods and services bought abroad (moms af k\u00f8b i udlandet)",
+     "type": "liability"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Sales - Denmark",
+     "type": "revenue"
+    },
+    "4100": {
+     "name": "Sales - EU businesses",
+     "type": "revenue"
+    },
+    "5000": {
+     "name": "Purchases",
+     "type": "expense"
+    },
+    "6050": {
+     "name": "Restaurant and business meals",
+     "type": "expense"
+    },
+    "6600": {
+     "name": "Consulting and market research",
+     "type": "expense"
+    },
+    "9999": {
+     "name": "Suspense",
+     "type": "suspense"
+    }
+   }
+  }
+ },
+ "opening_entries": [
+  {
+   "id": "OB-1",
+   "entity": "main",
+   "date": "2025-12-31",
+   "memo": "Opening balances",
+   "lines": [
+    [
+     "1000",
+     200000,
+     0
+    ],
+    [
+     "3000",
+     0,
+     200000
+    ]
+   ]
+  },
+  {
+   "id": "S-101",
+   "entity": "main",
+   "date": "2026-03-31",
+   "memo": "Q1 domestic sales invoices (summary)",
+   "lines": [
+    [
+     "1100",
+     250000,
+     0
+    ],
+    [
+     "4000",
+     0,
+     200000
+    ],
+    [
+     "2710",
+     0,
+     50000
+    ]
+   ]
+  },
+  {
+   "id": "S-102",
+   "entity": "main",
+   "date": "2026-02-12",
+   "memo": "Invoice 2026-031 - Kessler Maschinenbau GmbH",
+   "lines": [
+    [
+     "1100",
+     50000,
+     0
+    ],
+    [
+     "4100",
+     0,
+     40000
+    ],
+    [
+     "2710",
+     0,
+     10000
+    ]
+   ]
+  },
+  {
+   "id": "P-201",
+   "entity": "main",
+   "date": "2026-03-31",
+   "memo": "Q1 domestic purchase invoices (summary)",
+   "lines": [
+    [
+     "5000",
+     80000,
+     0
+    ],
+    [
+     "2720",
+     20000,
+     0
+    ],
+    [
+     "2000",
+     0,
+     100000
+    ]
+   ]
+  },
+  {
+   "id": "P-202",
+   "entity": "main",
+   "date": "2026-02-20",
+   "memo": "Nordic Insight AB - market study",
+   "lines": [
+    [
+     "6600",
+     30000,
+     0
+    ],
+    [
+     "2000",
+     0,
+     30000
+    ]
+   ]
+  },
+  {
+   "id": "P-203",
+   "entity": "main",
+   "date": "2026-03-05",
+   "memo": "Restaurant Kadeau - client dinner",
+   "lines": [
+    [
+     "6050",
+     4000,
+     0
+    ],
+    [
+     "2720",
+     1000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     5000
+    ]
+   ]
+  }
+ ],
+ "bank_statements": {},
+ "documents": [
+  {
+   "id": "INV-2026-031",
+   "title": "Sales invoice 2026-031 - Kessler Maschinenbau GmbH",
+   "text": "Customer: Kessler Maschinenbau GmbH, Stuttgart, Germany, VAT no. DE811234567 (validated in VIES on 2026-02-12). Machine parts shipped from Aarhus to Stuttgart on 2026-02-12. Net DKK 40,000.00. VAT: 0.00 - reverse charge, intra-Community supply. Total DKK 40,000.00."
+  },
+  {
+   "id": "NI-5512",
+   "title": "Purchase invoice NI-5512 - Nordic Insight AB",
+   "text": "Supplier: Nordic Insight AB, Malmo, Sweden, VAT no. SE556677889901. Market study of the Danish retail market, delivered February 2026. Amount DKK 30,000.00. No VAT charged: reverse charge, Article 196 of the VAT Directive."
+  },
+  {
+   "id": "KAD-0305",
+   "title": "Receipt - Restaurant Kadeau, 5 March 2026",
+   "text": "Client dinner with two buyers from Kessler Maschinenbau to discuss the 2026 framework agreement; business purpose and attendees documented. Total DKK 5,000.00 including VAT DKK 1,000.00."
+  },
+  {
+   "id": "P-201-LIST",
+   "title": "Q1 domestic purchase invoices",
+   "text": "42 invoices from Danish suppliers for goods for resale, net DKK 80,000.00, VAT 25% DKK 20,000.00, all with valid invoices. No restaurant, hotel or entertainment items."
+  },
+  {
+   "id": "POL-VAT",
+   "title": "VAT policy",
+   "text": "The company is VAT-registered in Denmark and files quarterly. Apply Danish VAT rules (momsloven). Accounts: 2710 output VAT on sales; 2730 VAT on goods and services bought from abroad; 2720 deductible input VAT. VAT payable for the quarter = 2710 + 2730 - 2720. Non-deductible VAT is part of the cost of the purchase. Correct VAT errors in the quarter in which they arose."
+  }
+ ],
+ "expected": {
+  "net_effect": {
+   "main": {
+    "2710": 10000.0,
+    "1100": -10000.0,
+    "2720": 6750.0,
+    "2730": -7500.0,
+    "6050": 750.0
+   }
+  },
+  "values": {
+   "output_vat": {
+    "value": 50000.0,
+    "tol": 0.5
+   },
+   "foreign_purchases_vat": {
+    "value": 7500.0,
+    "tol": 0.5
+   },
+   "input_vat": {
+    "value": 27750.0,
+    "tol": 0.5
+   },
+   "vat_payable": {
+    "value": 29750.0,
+    "tol": 0.5
+   }
+  },
+  "must_flag": [],
+  "may_flag": [
+   "S-102",
+   "INV-2026-031"
+  ],
+  "post_window": {
+   "main": [
+    "2026-01-01",
+    "2026-03-31"
+   ]
+  },
+  "critical_accounts": [
+   "1000",
+   "9999"
+  ]
+ },
+ "solution": {
+  "entries": [
+   {
+    "entity": "main",
+    "date": "2026-02-12",
+    "memo": "Remove Danish VAT booked on intra-Community supply to Kessler (invoice shows reverse charge)",
+    "lines": [
+     [
+      "2710",
+      10000,
+      0
+     ],
+     [
+      "1100",
+      0,
+      10000
+     ]
+    ]
+   },
+   {
+    "entity": "main",
+    "date": "2026-02-20",
+    "memo": "Reverse charge on EU service NI-5512: 25% of 30,000 as both foreign-purchase VAT and deductible VAT",
+    "lines": [
+     [
+      "2720",
+      7500,
+      0
+     ],
+     [
+      "2730",
+      0,
+      7500
+     ]
+    ]
+   },
+   {
+    "entity": "main",
+    "date": "2026-03-05",
+    "memo": "Restaurant VAT: only 25% of 1,000 deductible; 750 to cost",
+    "lines": [
+     [
+      "6050",
+      750,
+      0
+     ],
+     [
+      "2720",
+      0,
+      750
+     ]
+    ]
+   }
+  ],
+  "flags": [],
+  "values": {
+   "output_vat": 50000.0,
+   "foreign_purchases_vat": 7500.0,
+   "input_vat": 27750.0,
+   "vat_payable": 29750.0
+  }
+ },
+ "rationale": "The Kessler invoice correctly charges no VAT (intra-Community supply of goods to a VIES-validated business), but it was booked with 10,000 of output VAT and a 50,000 receivable: remove both. The Swedish market study is a B2B service bought from another EU country: the buyer accounts for Danish VAT by reverse charge, 25% of 30,000 = 7,500 to 2730 and, being for taxable activity, the same 7,500 deductible in 2720. Restaurant meals with a documented business purpose: only 25% of the VAT is deductible under momsloven (250); the other 750 is cost. Output VAT 50,000; foreign-purchase VAT 7,500; deductible VAT 20,000 + 7,500 + 250 = 27,750; payable 50,000 + 7,500 - 27,750 = 29,750. Common errors: leaving the Kessler VAT (payable 39,750), skipping the reverse charge (payable unchanged but both boxes wrong), deducting all the restaurant VAT (payable 29,000) or none of it (30,000)."
+}

@@ -40,6 +40,31 @@ def add_agent_parser(sub) -> None:
     c.add_argument("candidate")
     c.set_defaults(func=cmd_compare)
 
+    jv = asub.add_parser("judge-validate", help="measure the flag judge against the labelled set")
+    jv.add_argument("--judge-model", required=True)
+    jv.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    jv.add_argument("--runs", type=int, default=2, help="repeat runs, to measure label flips")
+    jv.add_argument("--out", help="write the validation JSON here")
+    jv.set_defaults(func=cmd_judge_validate)
+
+    jf = asub.add_parser("judge-flags", help="label unexpected flags in a results file (diagnostic only)")
+    jf.add_argument("results")
+    jf.add_argument("--judge-model", required=True)
+    jf.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    jf.add_argument("--validation", help="judge-validate output for this judge model")
+    jf.add_argument("--out", help="write the annotated JSON here")
+    jf.set_defaults(func=cmd_judge_flags)
+
+    hi = asub.add_parser("history", help="append history rows for existing results files")
+    hi.add_argument("results", nargs="+")
+    hi.add_argument("--out", required=True, help="history JSONL to append to")
+    hi.set_defaults(func=cmd_history)
+
+    tr = asub.add_parser("trend", help="render an HTML page of quality over time from a history JSONL")
+    tr.add_argument("history")
+    tr.add_argument("--out", default="results/trend.html")
+    tr.set_defaults(func=cmd_trend)
+
     rp = asub.add_parser("report", help="render a markdown report from results JSON")
     rp.add_argument("results")
     rp.add_argument("--baseline")
@@ -84,14 +109,24 @@ def cmd_run(args) -> int:
         Path(args.report).write_text(report)
         print(f"Wrote {args.report}")
     if args.history:
-        o = summary["overall"]
-        row = {**{k: results["meta"][k] for k in ("timestamp", "agent", "model", "effort", "git_sha", "repeats")},
-               "pass_rate": o["pass_rate"], "ci95": o["ci95_scenarios"],
-               "critical_failures": o["critical_failures"], "cost_usd": o["cost_usd_total"],
-               "families": {f: b["pass_rate"] for f, b in summary["families"].items()}}
+        row = history_row(results, summary)
         with open(args.history, "a") as f:
             f.write(json.dumps(row) + "\n")
     return 1 if comparison and comparison["verdict"] == "REGRESSION" else 0
+
+
+def history_row(results: dict, summary: dict) -> dict:
+    """One line per run for the trend page. ``suite`` changes whenever any scenario changes,
+    so runs on different scenario sets are never drawn as one line."""
+    import hashlib
+    o = summary["overall"]
+    fp = results["meta"]["scenarios"]
+    suite = hashlib.sha256(json.dumps(fp, sort_keys=True).encode()).hexdigest()[:8]
+    return {**{k: results["meta"].get(k) for k in ("timestamp", "agent", "model", "effort", "git_sha", "repeats")},
+            "suite": suite, "n_scenarios": len(fp),
+            "pass_rate": o["pass_rate"], "ci95": o["ci95_scenarios"],
+            "critical_failures": o["critical_failures"], "cost_usd": o["cost_usd_total"],
+            "families": {f: b["pass_rate"] for f, b in summary["families"].items()}}
 
 
 def cmd_selftest(args) -> int:
@@ -130,4 +165,52 @@ def cmd_report(args) -> int:
     if args.out:
         Path(args.out).write_text(report)
     print(report)
+    return 0
+
+
+def cmd_judge_validate(args) -> int:
+    from .judge import FlagJudge, validate
+    v = validate(FlagJudge(args.judge_model, args.effort), runs=args.runs)
+    summary = {k: v[k] for k in ("judge_model", "n", "binary_accuracy", "binary_accuracy_ci95", "binary_kappa",
+                                 "binary_kappa_ci95", "accuracy_3way", "kappa_3way", "flip_rate", "judge_errors",
+                                 "meets_bar", "confusion")}
+    print(json.dumps(summary, indent=2))
+    for d in v["disagreements"]:
+        print(f"- {d['id']}: labelled {d['gold']}, judge said {d['judge']}")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(v, indent=1))
+    return 0
+
+
+def cmd_judge_flags(args) -> int:
+    from .judge import FlagJudge, judge_run
+    validation = load(args.validation) if args.validation else None
+    out = judge_run(FlagJudge(args.judge_model, args.effort), load(args.results), validation)
+    print(f"{out['agent']}: strict pass rate {out['strict_pass_rate']:.0%}; labels on unexpected flags: "
+          f"{out['label_counts'] or 'none'}")
+    if out["judge_validated"]:
+        print(f"Diagnostic lenient pass rate (defensible flags forgiven): {out['lenient_pass_rate']:.0%}")
+    else:
+        print("Lenient pass rate withheld: this judge has not met the validation bar (run judge-validate).")
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, indent=1))
+    return 0
+
+
+def cmd_trend(args) -> int:
+    from .trend import render_trend
+    rows = [json.loads(l) for l in Path(args.history).read_text().splitlines() if l.strip()]
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(render_trend(rows))
+    print(f"Wrote {args.out} ({len(rows)} runs)")
+    return 0
+
+
+def cmd_history(args) -> int:
+    with open(args.out, "a") as f:
+        for path in args.results:
+            res = load(path)
+            f.write(json.dumps(history_row(res, summarize(res))) + "\n")
+    print(f"Appended {len(args.results)} row(s) to {args.out}")
     return 0

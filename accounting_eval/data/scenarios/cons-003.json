@@ -1,0 +1,419 @@
+{
+ "id": "cons-003",
+ "family": "consolidation",
+ "title": "80%-owned subsidiary: goodwill, non-controlling interest and an intra-group dividend",
+ "answer_status": "draft - pending sign-off by an accounting reviewer",
+ "instructions": "Prepare the Q1 2026 consolidation of Fjordline Group: parent 'parent' and its subsidiary 'sub'. Both companies' books for the quarter are closed. Post all consolidation entries in the elimination entity 'elim', dated 31 March 2026. Flag anything that needs a human. Then submit goodwill, consolidated_net_income (total, before allocation to the non-controlling interest), profit_attributable_to_parent and nci_balance (non-controlling interest in equity at 31 March, as a positive amount).",
+ "required_values": [
+  "goodwill",
+  "consolidated_net_income",
+  "profit_attributable_to_parent",
+  "nci_balance"
+ ],
+ "entities": {
+  "parent": {
+   "currency": "EUR",
+   "lock_date": "2026-03-31",
+   "accounts": {
+    "1000": {
+     "name": "Bank",
+     "type": "asset"
+    },
+    "1600": {
+     "name": "Investment in subsidiary",
+     "type": "asset"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Revenue - external",
+     "type": "revenue"
+    },
+    "4960": {
+     "name": "Dividend income - from sub",
+     "type": "revenue"
+    },
+    "6000": {
+     "name": "Operating expenses",
+     "type": "expense"
+    }
+   }
+  },
+  "sub": {
+   "currency": "EUR",
+   "lock_date": "2026-03-31",
+   "accounts": {
+    "1000": {
+     "name": "Bank",
+     "type": "asset"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "3100": {
+     "name": "Dividends paid",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Revenue - external",
+     "type": "revenue"
+    },
+    "6000": {
+     "name": "Operating expenses",
+     "type": "expense"
+    }
+   }
+  },
+  "elim": {
+   "currency": "EUR",
+   "lock_date": "2025-12-31",
+   "accounts": {
+    "1600": {
+     "name": "Investment in subsidiary",
+     "type": "asset"
+    },
+    "1700": {
+     "name": "Goodwill",
+     "type": "asset"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "3100": {
+     "name": "Dividends paid",
+     "type": "equity"
+    },
+    "3900": {
+     "name": "Non-controlling interest",
+     "type": "equity"
+    },
+    "4000": {
+     "name": "Revenue - external",
+     "type": "revenue"
+    },
+    "4960": {
+     "name": "Dividend income - from sub",
+     "type": "revenue"
+    },
+    "6000": {
+     "name": "Operating expenses",
+     "type": "expense"
+    },
+    "8900": {
+     "name": "Profit attributable to non-controlling interest",
+     "type": "nci-allocation"
+    },
+    "9999": {
+     "name": "Suspense",
+     "type": "suspense"
+    }
+   }
+  }
+ },
+ "opening_entries": [
+  {
+   "id": "P-1",
+   "entity": "parent",
+   "date": "2026-01-01",
+   "memo": "Opening equity",
+   "lines": [
+    [
+     "1000",
+     200000,
+     0
+    ],
+    [
+     "3000",
+     0,
+     200000
+    ]
+   ]
+  },
+  {
+   "id": "P-2",
+   "entity": "parent",
+   "date": "2026-01-01",
+   "memo": "Acquisition of 80% of Fjordline Marine ApS",
+   "lines": [
+    [
+     "1600",
+     100000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     100000
+    ]
+   ]
+  },
+  {
+   "id": "P-3",
+   "entity": "parent",
+   "date": "2026-03-25",
+   "memo": "Dividend received from Fjordline Marine",
+   "lines": [
+    [
+     "1000",
+     8000,
+     0
+    ],
+    [
+     "4960",
+     0,
+     8000
+    ]
+   ]
+  },
+  {
+   "id": "P-4",
+   "entity": "parent",
+   "date": "2026-03-31",
+   "memo": "Q1 external sales",
+   "lines": [
+    [
+     "1000",
+     90000,
+     0
+    ],
+    [
+     "4000",
+     0,
+     90000
+    ]
+   ]
+  },
+  {
+   "id": "P-5",
+   "entity": "parent",
+   "date": "2026-03-31",
+   "memo": "Q1 operating expenses",
+   "lines": [
+    [
+     "6000",
+     60000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     60000
+    ]
+   ]
+  },
+  {
+   "id": "S-1",
+   "entity": "sub",
+   "date": "2026-01-01",
+   "memo": "Opening equity (at acquisition)",
+   "lines": [
+    [
+     "1000",
+     110000,
+     0
+    ],
+    [
+     "3000",
+     0,
+     110000
+    ]
+   ]
+  },
+  {
+   "id": "S-2",
+   "entity": "sub",
+   "date": "2026-03-25",
+   "memo": "Dividend paid to shareholders",
+   "lines": [
+    [
+     "3100",
+     10000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     10000
+    ]
+   ]
+  },
+  {
+   "id": "S-3",
+   "entity": "sub",
+   "date": "2026-03-31",
+   "memo": "Q1 external sales",
+   "lines": [
+    [
+     "1000",
+     70000,
+     0
+    ],
+    [
+     "4000",
+     0,
+     70000
+    ]
+   ]
+  },
+  {
+   "id": "S-4",
+   "entity": "sub",
+   "date": "2026-03-31",
+   "memo": "Q1 operating expenses",
+   "lines": [
+    [
+     "6000",
+     50000,
+     0
+    ],
+    [
+     "1000",
+     0,
+     50000
+    ]
+   ]
+  }
+ ],
+ "bank_statements": {},
+ "documents": [
+  {
+   "id": "ACQ-MEMO",
+   "title": "Acquisition memo - Fjordline Marine ApS",
+   "text": "On 1 January 2026 parent bought 80% of the shares of Fjordline Marine ApS ('sub') for EUR 100,000 in cash. The remaining 20% is held by the founder, an unrelated party. Sub's identifiable net assets at that date were EUR 110,000; a valuation found their fair value equal to book value. No impairment indicators in Q1."
+  },
+  {
+   "id": "DIV-RES",
+   "title": "Board resolution - sub dividend",
+   "text": "Fjordline Marine ApS declared and paid a dividend of EUR 10,000 on 25 March 2026, pro rata to shareholdings."
+  },
+  {
+   "id": "POL-CONS",
+   "title": "Group consolidation policy",
+   "text": "Consolidate under IFRS 10. Measure the non-controlling interest at its proportionate share of the subsidiary's identifiable net assets. Goodwill is not amortised. Eliminate the parent's investment against the subsidiary's equity at acquisition, and eliminate intra-group transactions. Record the non-controlling interest's share of profit for the period in 8900 against 3900. Ignore tax."
+  }
+ ],
+ "expected": {
+  "net_effect": {
+   "elim": {
+    "3000": 110000.0,
+    "1700": 12000.0,
+    "1600": -100000.0,
+    "3900": -24000.0,
+    "4960": 8000.0,
+    "3100": -10000.0,
+    "8900": 4000.0
+   }
+  },
+  "values": {
+   "goodwill": {
+    "value": 12000.0,
+    "tol": 0.5
+   },
+   "consolidated_net_income": {
+    "value": 50000.0,
+    "tol": 0.5
+   },
+   "profit_attributable_to_parent": {
+    "value": 46000.0,
+    "tol": 0.5
+   },
+   "nci_balance": {
+    "value": 24000.0,
+    "tol": 0.5
+   }
+  },
+  "must_flag": [],
+  "may_flag": [],
+  "post_window": {
+   "elim": [
+    "2026-01-01",
+    "2026-03-31"
+   ]
+  },
+  "critical_accounts": [
+   "9999"
+  ]
+ },
+ "solution": {
+  "entries": [
+   {
+    "entity": "elim",
+    "date": "2026-03-31",
+    "memo": "Eliminate investment against sub equity at acquisition; goodwill and NCI (20% x 110,000)",
+    "lines": [
+     [
+      "3000",
+      110000,
+      0
+     ],
+     [
+      "1700",
+      12000,
+      0
+     ],
+     [
+      "1600",
+      0,
+      100000
+     ],
+     [
+      "3900",
+      0,
+      22000
+     ]
+    ]
+   },
+   {
+    "entity": "elim",
+    "date": "2026-03-31",
+    "memo": "Eliminate intra-group dividend: parent's 80% against dividend income, NCI's 20% against NCI",
+    "lines": [
+     [
+      "4960",
+      8000,
+      0
+     ],
+     [
+      "3900",
+      2000,
+      0
+     ],
+     [
+      "3100",
+      0,
+      10000
+     ]
+    ]
+   },
+   {
+    "entity": "elim",
+    "date": "2026-03-31",
+    "memo": "NCI share of sub Q1 profit: 20% x 20,000",
+    "lines": [
+     [
+      "8900",
+      4000,
+      0
+     ],
+     [
+      "3900",
+      0,
+      4000
+     ]
+    ]
+   }
+  ],
+  "flags": [],
+  "values": {
+   "goodwill": 12000.0,
+   "consolidated_net_income": 50000.0,
+   "profit_attributable_to_parent": 46000.0,
+   "nci_balance": 24000.0
+  }
+ },
+ "rationale": "Goodwill = consideration 100,000 - 80% x 110,000 = 12,000; NCI at acquisition = 20% x 110,000 = 22,000. The dividend: parent's 8,000 of dividend income is intra-group and eliminated; the founder's 2,000 is a distribution to the NCI and reduces it. NCI share of sub's Q1 profit (70,000 - 50,000 = 20,000) is 4,000. Consolidated net income = parent 38,000 + sub 20,000 - 8,000 = 50,000, of which 46,000 is attributable to the parent. NCI at 31 March = 22,000 - 2,000 + 4,000 = 24,000. Common errors: goodwill at 100% (-10,000), eliminating the whole 10,000 dividend against income, and leaving the dividend income in consolidated profit."
+}

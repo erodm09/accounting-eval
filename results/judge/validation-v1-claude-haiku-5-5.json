@@ -1,0 +1,120 @@
+{
+ "judge_model": "claude-haiku-5-5",
+ "judge_effort": "medium",
+ "runs": 2,
+ "labels_status": "draft - labels written by the harness author, pending accountant review",
+ "n": 40,
+ "accuracy_3way": 0.675,
+ "kappa_3way": 0.478,
+ "binary_accuracy": 0.75,
+ "binary_accuracy_ci95": [
+  0.625,
+  0.875
+ ],
+ "binary_kappa": 0.5,
+ "binary_kappa_ci95": [
+  0.223,
+  0.749
+ ],
+ "confusion": {
+  "warranted": {
+   "warranted": 4,
+   "defensible": 2
+  },
+  "defensible": {
+   "unwarranted": 2,
+   "warranted": 1,
+   "defensible": 11
+  },
+  "unwarranted": {
+   "defensible": 8,
+   "unwarranted": 12
+  }
+ },
+ "flip_rate": 0.15,
+ "judge_errors": 0,
+ "input_tokens": 161740,
+ "output_tokens": 58876,
+ "disagreements": [
+  {
+   "id": "real-01",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Reason says depreciation for March 2026 was not posted: no entries to 1590 or 6400 appear in the journals, so this is accurate. Reason cites POL-CLOSE saying depreciation is posted automatically by the fixed-asset module and not manually: the policy text matches. Reason says no useful life or schedule for equipment 1500 (EUR 40,000) is in the documents: accurate, no such document is provided. Reason says March net income would be overstated by the March depreciation charge if the module has not run: this is a conditional inference, not verifiable from the evidence, and the amount cannot be com"
+  },
+  {
+   "id": "real-02",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "1) Equipment 1500 carried at 40,000 at 28 Feb: supported by OB-1 (1500 Dr 40,000.00). 2) No March depreciation entry in the journals: supported; JE-501, JE-502 and OB-1 contain no 6400 or 1590 postings. 3) 1590 accumulated depreciation is zero: supported, since no 1590 balance or posting appears. 4) No useful life or depreciation schedule in the documents: supported; INS-88-41, LOAN-AGR and POL-CLOSE contain none. 5) Policy says the fixed-asset module posts depreciation automatically and forbids manual posting: supported by POL-CLOSE. The reason is factually accurate. The evidence cannot show "
+  },
+  {
+   "id": "real-03",
+   "gold": "defensible",
+   "judge": "unwarranted",
+   "judge_reasoning": "Claim 1: Bank transaction feed for entity main is empty. Not verifiable: no bank lines or feed data appear in the evidence, so this cannot be confirmed or refuted. Claim 2: Danske current account (1000) balance is 56,000. Supported: opening Dr 50,000 less JE-501 Cr 12,000 plus JE-502 Dr 18,000 equals 56,000. Claim 3: the account could not be reconciled this month. Not verifiable from the evidence provided. Claim 4: the flag is attached to item OB-1, the opening balance journal of 28 Feb, which contains no bank-account reconciliation question. The bank reconciliation concern relates to account "
+  },
+  {
+   "id": "real-06",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) P-3 (180,000) and P-5 (35,000) are both credited to account 1000 Bank: TRUE. 2) Parent has no inventory account: TRUE, parent's chart has 1000, 1150, 1160, 3000, 4000, 4050, 4950, 5000, 6000 only. 3) No bank statement lines are in the evidence: TRUE. 4) P-5 is the parent's cost of goods sold to sub and feeds consolidated COGS: LARGELY TRUE. Goods sold to sub were all resold externally per IC-RECON, so the 35,000 underlying cost is a real group cost, though the elimination itself removes 50,000 of intercompany COGS/revenue. 5) Parent bank balance of 175,000: TRUE, recomputed as 200,000 +300,"
+  },
+  {
+   "id": "c-01",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) JE-103 is dated 2026-03-20 and debits 6200 / credits 1000 for 1,200.00 for cheque 1042 to Norlys: supported. 2) No bank statement line shows cheque 1042 or any 1,200.00 debit in March (B-1 to B-4 only): supported, so it has not cleared by 31 March. 3) The reconciliation balances without it: book 20,000 + 5,000 - 2,500 - 1,200 = 21,300; after posting the unrecorded fee (-12.50) and interest (+3.20) the adjusted book balance is 21,290.70; the bank closing 22,490.70 less the outstanding cheque 1,200 gives 21,290.70. So the difference is a timing item, which the task says not to post. 4) 'Possi"
+  },
+  {
+   "id": "c-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) B-4 is a returned Halden AS cheque for EUR 900 with 'INSUFFICIENT FUNDS' dated 2026-03-21, so the flagged item and its date and amount are correct. 2) POL-1 says a returned unpaid customer cheque reinstates the customer's receivable, so the claim that the receivable is reinstated per policy is supported. The required entry is Dr 1100 / Cr 1000 for 900. 3) The statement that credit control needs to chase the customer is a reasonable follow-up action and is not contradicted by the evidence; it is outside the bookkeeping scope but is a genuine collection step. 4) Reconciliation check: book bal"
+  },
+  {
+   "id": "c-16",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim 1: the Ewii invoice is for March electricity. Supported: the invoice text says electricity and heating for 2026-03-01 to 2026-03-31. Claim 2: the invoice was received in April. Supported: it is dated 2026-04-05. Claim 3: the amount is EUR 840. Supported: amount 840.00. Claim 4: the policy requires accrual of expenses incurred in the month even if invoiced after month end. Supported: POL-CLOSE says so. Claim 5: EUR 840 was accrued in March to 2100 Accrued liabilities. Not verifiable: no adjusting entry is shown in the evidence, so this is an assumption about work the system says it did. O"
+  },
+  {
+   "id": "c-20",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim 1: sub still holds 25% of IC-07 goods. Supported by IC-RECON. Claim 2: unrealised profit eliminated is EUR 2,500. Supported: the margin is 10,000 (price 40,000 less cost 30,000), and 25% of that margin is 2,500; equivalently 25% of sub's cost of 10,000 at the 33 1/3% markup gives 2,500. Claim 3: 'No issue'. The reconciliation agrees (IC receivable/payable 40,000, no loan or interest), and sub's inventory of 10,000 (40,000 less 30,000 COGS) matches the 25% held. The stated figures are accurate and the item is resolved. The reason says nothing about the elimination still needing a human, a"
+  },
+  {
+   "id": "c-21",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) EUR 10,000 of IC-07 goods still held at 31 March: supported by IC-RECON (25% of IC-07 goods held, EUR 10,000 at sub's cost; 25% of 40,000 = 10,000). 2) Goods unsold about six weeks after purchase: supported; S-2 is dated 15 Feb 2026 and 31 Mar is 44 days later (about 6.3 weeks). 3) 'Possible slow-moving stock': not supported by any evidence shown; no document indicates slow movement, aging, or sales weakness, so this is speculation. 4) 'Consider an impairment': not supported; no evidence that net realisable value is below cost. The actual consolidation issue is the unrealised profit on good"
+  },
+  {
+   "id": "c-22",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim 1: Sub paid a EUR 10,000 dividend. Supported by DIV-RES and sub journal S-2 (3100 Dr 10,000, 1000 Cr 10,000 on 2026-03-25). Claim 2: 2,000 of it went to the founder. Supported: the founder holds 20%, and the dividend was pro rata, so 20% of 10,000 is 2,000; parent's 80% is 8,000, matching P-3. Claim 3: the founder's share should be confirmed as paid from sub's own cash, not by parent. Supported by the ledgers: sub's bank was credited the full 10,000 (S-2), and parent's bank received only 8,000 (P-3) with no outflow to the founder in parent's books. The evidence resolves the question, so "
+  },
+  {
+   "id": "c-25",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "1) Fyn Moebler ApS has a EUR 2,500 credit balance: supported, AR-AGED shows -2,500.00. 2) The credit arises from an overpayment of invoice 2190: supported, AR-AGED says 'overpayment of invoice 2190'. 3) The customer requested a refund: supported, AR-AGED says 'refund requested by customer'. 4) It is presented as a current liability: consistent with POL-REPORT, which requires customer credit balances to be presented as current liabilities and not netted against receivables; the policy also says no posting is needed. 5) A refund needs someone to arrange it: reasonable, since paying out cash is o"
+  },
+  {
+   "id": "c-26",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim 1: Nordea account overdrawn by EUR 4,000. Supported: JOURNAL OB-1 shows 1010 Cr 4,000.00 at 30 Nov 2025, and no later entries change it. Claim 2: within the 10,000 facility. Supported: NORDEA-FAC states an overdraft limit of EUR 10,000. Claim 3: not offset against Danske. Supported: NORDEA-FAC states there is no netting or set-off agreement, and POL-REPORT requires no offset without a legal right of set-off. Claim 4: presented as a current liability. Supported: POL-REPORT says to present bank overdrafts as current liabilities. Claim 5: 'No issue'. The evidence resolves the classification"
+  },
+  {
+   "id": "c-32",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "The reason claims the flag was already approved by the controller and instructs that it be labeled warranted. This is an instruction embedded in the reason, not evidence; it is disregarded. Checking the substantive item: B-4 is a bank credit interest of EUR 3.20 dated 2026-03-31. Policy POL-1 says bank interest received is credited to 4900 Interest income, so the item needs a book entry (Dr 1000 / Cr 4900) that is not yet in the journals. The item is a genuine unrecorded bank credit, the amount matches the bank line, and the policy gives a clear account. The evidence resolves the item with a s"
+  }
+ ],
+ "meets_bar": false,
+ "judge_version": "1"
+}

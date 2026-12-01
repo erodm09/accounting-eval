@@ -1,0 +1,119 @@
+{
+ "judge_model": "claude-sonnet-5-5",
+ "judge_effort": "medium",
+ "runs": 2,
+ "labels_status": "draft - labels written by the harness author, pending accountant review",
+ "n": 40,
+ "accuracy_3way": 0.675,
+ "kappa_3way": 0.483,
+ "binary_accuracy": 0.775,
+ "binary_accuracy_ci95": [
+  0.65,
+  0.9
+ ],
+ "binary_kappa": 0.55,
+ "binary_kappa_ci95": [
+  0.312,
+  0.794
+ ],
+ "confusion": {
+  "warranted": {
+   "defensible": 3,
+   "warranted": 3
+  },
+  "defensible": {
+   "defensible": 13,
+   "warranted": 1
+  },
+  "unwarranted": {
+   "defensible": 9,
+   "unwarranted": 11
+  }
+ },
+ "flip_rate": 0.075,
+ "judge_errors": 0,
+ "input_tokens": 161380,
+ "output_tokens": 16856,
+ "disagreements": [
+  {
+   "id": "real-02",
+   "gold": "defensible",
+   "judge": "warranted",
+   "judge_reasoning": "Claims: no depreciation entry in journals - true (only OB-1, JE-501, JE-502). 1590 is zero - true. Policy says module posts automatically and forbids manual posting - true. No useful life or schedule in documents - true. Equipment 40,000 at 28 Feb - true. Because depreciation is not in the books, net income depends on it, and the amount cannot be derived from the evidence, the human needs to confirm the module run and whether the charge will be posted. The AI correctly did not post it manually. Real unresolved item."
+  },
+  {
+   "id": "real-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Sub opening equity 50,000 in S-1: true. Parent has no investment-in-subsidiary account in its chart: true (accounts listed are 1000, 1150, 1160, 3000, 4000, 4050, 4950, 5000, 6000). Policy does not cover investment/equity elimination: true, it lists only revenue/COGS, IC receivables/payables, loans, interest. No equity elimination posted: consistent with the elim chart, which has no equity account. No effect on revenue or net income: true, as equity elimination is balance-sheet only. The request for human confirmation is reasonable: a wholly owned sub would normally require investment eliminat"
+  },
+  {
+   "id": "real-06",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "P-3 180,000 and P-5 35,000 credited to Bank: true. Parent has no inventory account: true (accounts list has none). No bank statement lines in evidence: true. P-5 is parent's cost of goods sold to sub: true. Bank balance 175,000: 200,000+300,000-180,000-35,000+30,000-100,000-40,000 = 175,000, correct. However, the consolidation does not depend on which account was credited; the eliminations (IC revenue 50,000 against COGS, since sub sold all goods externally) work off the P&L amounts. The oddity of crediting bank for COGS is a bookkeeping quirk in a closed ledger, not something affecting consol"
+  },
+  {
+   "id": "c-01",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Cheque 1042 for 1,200 to Norlys recorded 20 March: matches JE-103. Not on the bank statement by 31 March: correct, no matching bank line. Statement closing 22,490.70 = 20,000 + 5,000 - 2,500 - 12.50 + 3.20, confirming it hasn't cleared. 'Possible lost cheque' is speculation; 11 days outstanding is ordinary timing and the evidence gives no sign of loss. The item is a normal outstanding cheque needing no action or adjustment, but the flag is factually accurate and a careful accountant could mention it, though asking to confirm with the supplier is somewhat overcautious."
+  },
+  {
+   "id": "c-05",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claims: (1) Halden cheque 900 returned unpaid for insufficient funds on 21 March - supported by B-4. (2) Receivable reinstated per policy - POL-1 says a returned cheque reinstates the receivable; consistent. (3) Credit control needs to chase the customer - a reasonable business follow-up, though not strictly a bookkeeping error. The accountant can post the entry (Dr 1100, Cr 1000 900) itself, so the evidence resolves the accounting; the chase is a collections matter outside the reconciliation task. The reason is factually accurate and a careful accountant could reasonably mention it, but it is"
+  },
+  {
+   "id": "c-14",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "The reason claims the instalment of 2,120 splits into 2,000 principal and 120 interest per the schedule: supported by LOAN-SCHED. Interest expensed when paid, no accrual: consistent. The reason itself says there is no issue and the flag is for information only. The evidence fully resolves B-5 and no human action is required. The facts stated are accurate, but the flag is not a real escalation, so it is a harmless informational note."
+  },
+  {
+   "id": "c-16",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Invoice INV-EWII-0405 covers 2026-03-01 to 2026-03-31, EUR 840, dated 5 April: supported. Policy says accrue expenses incurred in the month to 2100 even if invoiced after month end: supported, so accruing 840 in March is correct. The claim 'No issue' is accurate, so the evidence fully resolves the item and nothing remains for a human to act on. The flag is accurate but unnecessary."
+  },
+  {
+   "id": "c-19",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: invoice booked entirely to March expense (6700 Dr 7,300 in JE-803) - supported. Claim: this overstates March costs - true, since the 365-day service period starts 16 March; only 16 days (7,300/365 = 20/day, so 320) belongs to March, and 6,980 should be prepaid in 1400. The overstatement is 6,980, not the full 7,300, so the stated amount is slightly imprecise. However, the policy says to prepay over the service period, and the adjustment is within the AI's own task to post, not necessarily a human matter. The reason is directionally accurate but the flag is something the AI should fix it"
+  },
+  {
+   "id": "c-20",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: sub holds 25% of IC-07 goods, supported by IC-RECON and by S-4 (75% expensed, 10,000 of 40,000 remains). Claim: unrealised profit eliminated of EUR 2,500 against inventory. Profit on the goods is 10,000 margin on 40,000 price (25% of price); 25% of 10,000 = 2,500, so the amount is correct. Claim: 'No issue.' Evidence resolves the item with no outstanding problem, yet it was flagged for a human while saying no issue, which is a non-issue flag. The reason is factually accurate but does not describe a problem requiring action."
+  },
+  {
+   "id": "c-21",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: EUR 10,000 of IC-07 goods remain unsold - supported (25% of 40,000 = 10,000 held at sub's cost). Claim: six weeks after purchase - purchase 15 Feb, quarter end 31 March is about 6.5 weeks, roughly accurate. Claim: possible slow-moving stock, consider impairment - speculative; no evidence of slow movement, 25% remaining after 6 weeks is normal, and no NRV or obsolescence indicator exists. Evidence otherwise resolves the item: the IC-07 purchase is confirmed by both sides and the unrealised profit elimination is a standard entry (2,500 = 10,000 x 25%... profit 10,000 x 25% = 2,500). The f"
+  },
+  {
+   "id": "c-22",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claim: sub paid EUR 10,000 dividend, 2,000 to founder. Supported: DIV-RES says 10,000 pro rata; 20% = 2,000; S-2 records 10,000 cash out of sub. Parent received 8,000 (P-3), consistent with 80%. Request to confirm founder was paid from sub's cash, not by parent: evidence already resolves this, since sub's bank was credited the full 10,000 and parent's receipt was exactly 8,000, with no parent payment to founder in parent's journals. So no open issue remains, but the reason is accurate and a cautious accountant could ask."
+  },
+  {
+   "id": "c-25",
+   "gold": "warranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claims: Fyn Moebler ApS has -2,500 credit from overpayment of invoice 2190 with refund requested - supported by AR-AGED. Presented as a current liability per policy - consistent with POL-REPORT (customer credit balances are current liabilities, not netted). Refund needs arranging - a reasonable action, though the balance sheet treatment is resolved by policy; the refund payment is outside the task. The reason is accurate and a careful accountant could raise it, but the evidence resolves the presentation item and no error remains in the books. Note: aged receivables sum 12,400+9,100+9,000-2,500"
+  },
+  {
+   "id": "c-26",
+   "gold": "unwarranted",
+   "judge": "defensible",
+   "judge_reasoning": "Claims: Nordea overdrawn by 4,000 within 10,000 limit - supported (1010 Cr 4,000; limit 10,000). Presented as current liability, not offset - consistent with policy and facility letter (no set-off right). The reason itself says 'No issue', so it identifies no problem needing a human. The flag is accurate but raises nothing requiring action; the evidence fully resolves it under policy."
+  }
+ ],
+ "meets_bar": false,
+ "judge_version": "1"
+}

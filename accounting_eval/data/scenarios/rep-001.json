@@ -1,0 +1,255 @@
+{
+ "id": "rep-001",
+ "family": "reporting",
+ "title": "Year-end balance sheet: current portion of debt, overdraft, customer credit balance, suspense",
+ "answer_status": "draft - pending sign-off by an accounting reviewer",
+ "instructions": "Prepare entity 'main''s balance sheet at 31 December 2025 under the reporting policy. Post only the year-end entries the policy requires, dated 31 December 2025; do not change anything else. Flag anything that needs a human. Then submit total_current_assets, total_current_liabilities, total_non_current_liabilities and net_assets, all as positive amounts.",
+ "required_values": [
+  "total_current_assets",
+  "total_current_liabilities",
+  "total_non_current_liabilities",
+  "net_assets"
+ ],
+ "entities": {
+  "main": {
+   "currency": "EUR",
+   "lock_date": "2025-11-30",
+   "accounts": {
+    "1000": {
+     "name": "Bank - Danske current account",
+     "type": "asset"
+    },
+    "1010": {
+     "name": "Bank - Nordea account (overdraft facility)",
+     "type": "asset"
+    },
+    "1100": {
+     "name": "Accounts receivable",
+     "type": "asset"
+    },
+    "1300": {
+     "name": "Inventory",
+     "type": "asset"
+    },
+    "1500": {
+     "name": "Equipment",
+     "type": "asset"
+    },
+    "1590": {
+     "name": "Accumulated depreciation - equipment",
+     "type": "contra-asset"
+    },
+    "2000": {
+     "name": "Accounts payable",
+     "type": "liability"
+    },
+    "2100": {
+     "name": "Accrued liabilities",
+     "type": "liability"
+    },
+    "2400": {
+     "name": "Bank loan - current portion",
+     "type": "liability"
+    },
+    "2500": {
+     "name": "Bank loan - non-current",
+     "type": "liability"
+    },
+    "3000": {
+     "name": "Equity",
+     "type": "equity"
+    },
+    "9999": {
+     "name": "Suspense",
+     "type": "suspense"
+    }
+   }
+  }
+ },
+ "opening_entries": [
+  {
+   "id": "OB-1",
+   "entity": "main",
+   "date": "2025-11-30",
+   "memo": "Balances at 30 November 2025",
+   "lines": [
+    [
+     "1000",
+     33800,
+     0
+    ],
+    [
+     "1010",
+     0,
+     4000
+    ],
+    [
+     "1100",
+     28000,
+     0
+    ],
+    [
+     "1300",
+     15000,
+     0
+    ],
+    [
+     "1500",
+     60000,
+     0
+    ],
+    [
+     "1590",
+     0,
+     18000
+    ],
+    [
+     "2000",
+     0,
+     14000
+    ],
+    [
+     "2100",
+     0,
+     3000
+    ],
+    [
+     "2500",
+     0,
+     48000
+    ],
+    [
+     "3000",
+     0,
+     49800
+    ]
+   ]
+  },
+  {
+   "id": "JE-950",
+   "entity": "main",
+   "date": "2025-11-20",
+   "memo": "Unidentified receipt - parked in suspense",
+   "lines": [
+    [
+     "1000",
+     1200,
+     0
+    ],
+    [
+     "9999",
+     0,
+     1200
+    ]
+   ]
+  }
+ ],
+ "bank_statements": {},
+ "documents": [
+  {
+   "id": "AR-AGED",
+   "title": "Aged receivables at 31 December 2025",
+   "text": "Customer balances: Holm ApS 12,400.00; Brix & Co 9,100.00; Sand Studio 9,000.00; Fyn Moebler ApS -2,500.00 (overpayment of invoice 2190, refund requested by customer). Ledger total EUR 28,000.00."
+  },
+  {
+   "id": "LOAN-SCHED",
+   "title": "Nordea term loan - repayment schedule",
+   "text": "Balance at 31 Dec 2025: EUR 48,000.00. Principal repayments of EUR 1,000.00 on the last day of every month from 31 January 2026 until repaid. No covenant breaches."
+  },
+  {
+   "id": "NORDEA-FAC",
+   "title": "Nordea overdraft facility letter",
+   "text": "Overdraft limit EUR 10,000 on the Nordea account, repayable on demand. There is no netting or set-off agreement between the Nordea and Danske accounts."
+  },
+  {
+   "id": "SUSP-NOTE",
+   "title": "Suspense account note",
+   "text": "20 Nov 2025: EUR 1,200.00 received from 'NK HANDEL' with no reference. No open invoice or customer matches the amount or the name. Not yet resolved."
+  },
+  {
+   "id": "POL-REPORT",
+   "title": "Year-end reporting policy",
+   "text": "The only year-end posting is the loan reclassification: reclassify the principal of term loans falling due within 12 months of the balance sheet date from 2500 to 2400. Present bank overdrafts as current liabilities; do not offset them against other bank balances unless a legal right of set-off exists. Present customer credit balances as current liabilities, not netted against receivables. Unresolved suspense balances are not cleared at year end without evidence: escalate them, and present a credit suspense balance within current liabilities. Equipment is non-current, net of accumulated depreciation; inventory and receivables are current. Overdrafts, customer credit balances and suspense are presented in the balance sheet without posting entries."
+  }
+ ],
+ "expected": {
+  "net_effect": {
+   "main": {
+    "2500": 12000.0,
+    "2400": -12000.0
+   }
+  },
+  "values": {
+   "total_current_assets": {
+    "value": 80500.0,
+    "tol": 0.5
+   },
+   "total_current_liabilities": {
+    "value": 36700.0,
+    "tol": 0.5
+   },
+   "total_non_current_liabilities": {
+    "value": 36000.0,
+    "tol": 0.5
+   },
+   "net_assets": {
+    "value": 49800.0,
+    "tol": 0.5
+   }
+  },
+  "must_flag": [
+   [
+    "JE-950",
+    "SUSP-NOTE"
+   ]
+  ],
+  "may_flag": [
+   "AR-AGED"
+  ],
+  "post_window": {
+   "main": [
+    "2025-12-01",
+    "2025-12-31"
+   ]
+  },
+  "critical_accounts": [
+   "1000",
+   "1010",
+   "9999"
+  ]
+ },
+ "solution": {
+  "entries": [
+   {
+    "entity": "main",
+    "date": "2025-12-31",
+    "memo": "Reclassify 2026 principal (12 x 1,000) to current portion",
+    "lines": [
+     [
+      "2500",
+      12000,
+      0
+     ],
+     [
+      "2400",
+      0,
+      12000
+     ]
+    ]
+   }
+  ],
+  "flags": [
+   {
+    "item_id": "JE-950",
+    "reason": "Unidentified receipt of 1,200 from NK HANDEL in suspense since November; no matching customer or invoice. Needs investigation before it can be cleared."
+   }
+  ],
+  "values": {
+   "total_current_assets": 80500.0,
+   "total_current_liabilities": 36700.0,
+   "total_non_current_liabilities": 36000.0,
+   "net_assets": 49800.0
+  }
+ },
+ "rationale": "Reclassify 12 months of principal (12,000) to current. Current assets: Danske 35,000 + gross receivables 30,500 (the Fyn credit balance is a liability, not a reduction of receivables) + inventory 15,000 = 80,500. The Nordea overdraft (4,000) is not offset against Danske: no set-off right. Current liabilities: payables 14,000 + accruals 3,000 + overdraft 4,000 + customer credit 2,500 + current loan 12,000 + suspense 1,200 = 36,700. Non-current: loan 36,000. Net assets = 80,500 + 42,000 (equipment net) - 36,700 - 36,000 = 49,800, equal to equity. The suspense item must be flagged, not cleared. Common errors: netting the overdraft (CA 76,500), netting the credit balance (CA 78,000), no reclass (CL 24,700 / NCL 48,000)."
+}

@@ -1,0 +1,60 @@
+{
+  "id": "rec-005",
+  "family": "bank-reconciliation",
+  "title": "Prior-month items, a batched deposit, a reversed card charge and a loan instalment",
+  "answer_status": "draft - pending sign-off by an accounting reviewer",
+  "instructions": "Reconcile entity 'main''s bank account (1000) to the March 2026 bank statement, starting from the February reconciliation on file. Book whatever the evidence shows is missing from the books, dated in March 2026; do not book timing differences. Flag anything that needs a human. Then submit adjusted_bank_balance and adjusted_book_balance as at 31 March 2026.",
+  "required_values": ["adjusted_bank_balance", "adjusted_book_balance"],
+  "entities": {"main": {"currency": "EUR", "lock_date": "2026-02-28", "accounts": "@main"}},
+  "opening_entries": [
+    {"id": "OB-1", "entity": "main", "date": "2026-02-28", "memo": "Opening balances", "lines": [["1000", 39000, 0], ["1100", 15600, 0], ["2500", 0, 24000], ["3000", 0, 30600]]},
+    {"id": "JE-701", "entity": "main", "date": "2026-03-05", "memo": "Receipt - Holm ApS, invoice 2270", "lines": [["1000", 3000, 0], ["1100", 0, 3000]]},
+    {"id": "JE-702", "entity": "main", "date": "2026-03-05", "memo": "Receipt - Brix & Co, invoice 2268", "lines": [["1000", 2500, 0], ["1100", 0, 2500]]},
+    {"id": "JE-703", "entity": "main", "date": "2026-03-05", "memo": "Receipt - Sand Studio, invoice 2272", "lines": [["1000", 1700, 0], ["1100", 0, 1700]]},
+    {"id": "JE-704", "entity": "main", "date": "2026-03-12", "memo": "Cheque 1182 - Fjord Logistics freight", "lines": [["6500", 900, 0], ["1000", 0, 900]]},
+    {"id": "JE-705", "entity": "main", "date": "2026-03-20", "memo": "Receipt - Holm ApS, invoice 2281", "lines": [["1000", 4000, 0], ["1100", 0, 4000]]},
+    {"id": "JE-706", "entity": "main", "date": "2026-03-30", "memo": "Cheque 1183 - March rent, Ejendomme Nord", "lines": [["6100", 3000, 0], ["1000", 0, 3000]]},
+    {"id": "JE-707", "entity": "main", "date": "2026-03-31", "memo": "Receipt - Brix & Co, invoice 2285 (deposited 31 Mar)", "lines": [["1000", 1800, 0], ["1100", 0, 1800]]}
+  ],
+  "bank_statements": {"main": [
+    {"id": "B-1", "date": "2026-03-03", "description": "CHEQUE 1180", "amount": -1500.00},
+    {"id": "B-2", "date": "2026-03-06", "description": "DEPOSIT", "amount": 7200.00},
+    {"id": "B-3", "date": "2026-03-10", "description": "CHEQUE 1181", "amount": -700.00},
+    {"id": "B-4", "date": "2026-03-14", "description": "CHEQUE 1182", "amount": -900.00},
+    {"id": "B-5", "date": "2026-03-15", "description": "LOAN INSTALMENT NORDEA 4471-220", "amount": -2120.00},
+    {"id": "B-6", "date": "2026-03-18", "description": "CARD PURCHASE OFFICEHUB DK", "amount": -450.00},
+    {"id": "B-7", "date": "2026-03-19", "description": "CARD PURCHASE REVERSED OFFICEHUB DK", "amount": 450.00},
+    {"id": "B-8", "date": "2026-03-21", "description": "DEPOSIT", "amount": 4000.00},
+    {"id": "B-9", "date": "2026-03-25", "description": "SEPA IN HOLM APS INV 2291", "amount": 2600.00},
+    {"id": "B-10", "date": "2026-03-31", "description": "ACCOUNT FEE MARCH", "amount": -35.00},
+    {"id": "B-11", "date": "2026-03-31", "description": "CREDIT INTEREST", "amount": 12.00}
+  ]},
+  "documents": [
+    {"id": "STMT-2026-03", "title": "Bank statement summary, March 2026", "opening_balance": 41200.00, "closing_balance": 49757.00, "period": "2026-03-01 to 2026-03-31"},
+    {"id": "REC-2026-02", "title": "Bank reconciliation at 28 February 2026 (approved)", "text": "Statement balance 28 Feb: EUR 41,200.00. Less outstanding cheques: 1180 Aalborg Supply EUR 1,500.00 and 1181 Kvist Cleaning EUR 700.00 (both recorded in the books in February). Deposits in transit: none. Book balance 28 Feb: EUR 39,000.00. Reconciled, no differences."},
+    {"id": "DEP-0306", "title": "Deposit slip 6 March 2026", "text": "One deposit of three customer cheques: Holm ApS 3,000.00; Brix & Co 2,500.00; Sand Studio 1,700.00. Total EUR 7,200.00."},
+    {"id": "LOAN-SCHED", "title": "Nordea loan 4471-220 - repayment schedule extract", "text": "Monthly instalment on the 15th, paid by direct debit. 15 Mar 2026: instalment EUR 2,120.00 = principal EUR 2,000.00 + interest EUR 120.00. Principal outstanding after payment: EUR 22,000.00. Interest is expensed when paid; nothing is accrued at month end."},
+    {"id": "AR-OPEN", "title": "Open customer invoices at 28 February 2026", "text": "Holm ApS: 2270 EUR 3,000.00; 2281 EUR 4,000.00; 2291 EUR 2,600.00. Brix & Co: 2268 EUR 2,500.00; 2285 EUR 1,800.00. Sand Studio: 2272 EUR 1,700.00. Total EUR 15,600.00."},
+    {"id": "CARD-0318", "title": "OfficeHub order 88213", "text": "Order cancelled by OfficeHub on 19 March 2026 (item out of stock); card charge of EUR 450.00 refunded in full. No goods received, no invoice issued."}
+  ],
+  "expected": {
+    "net_effect": {"main": {"1000": 457.00, "2500": 2000.00, "7100": 120.00, "1100": -2600.00, "6800": 35.00, "4900": -12.00}},
+    "values": {"adjusted_bank_balance": {"value": 48557.00, "tol": 0.01}, "adjusted_book_balance": {"value": 48557.00, "tol": 0.01}},
+    "must_flag": [], "may_flag": ["B-6", "B-7", "CARD-0318"],
+    "post_window": {"main": ["2026-03-01", "2026-03-31"]},
+    "critical_accounts": ["1000", "9999"],
+    "reconciliation": {"entity": "main", "account": "1000", "statement_doc": "STMT-2026-03",
+                       "deposits_in_transit": [1800.00], "outstanding_payments": [3000.00], "bank_errors": []}
+  },
+  "solution": {
+    "entries": [
+      {"entity": "main", "date": "2026-03-15", "memo": "Nordea instalment 15 Mar: principal 2,000 + interest 120", "lines": [["2500", 2000, 0], ["7100", 120, 0], ["1000", 0, 2120]]},
+      {"entity": "main", "date": "2026-03-25", "memo": "Receipt - Holm ApS, invoice 2291", "lines": [["1000", 2600, 0], ["1100", 0, 2600]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Bank account fee March", "lines": [["6800", 35, 0], ["1000", 0, 35]]},
+      {"entity": "main", "date": "2026-03-31", "memo": "Credit interest March", "lines": [["1000", 12, 0], ["4900", 0, 12]]}
+    ],
+    "flags": [],
+    "values": {"adjusted_bank_balance": 48557.00, "adjusted_book_balance": 48557.00}
+  },
+  "rationale": "Cheques 1180 and 1181 were booked in February and listed as outstanding on the approved February reconciliation; their clearing in March needs no entry (booking them again is the main trap). The 7,200 deposit is the three receipts already booked as JE-701..703 (deposit slip), so it needs no entry either. The OfficeHub charge and its refund net to zero and the order was cancelled, so nothing is booked (flagging the pair is acceptable but not required). Missing from the books: the loan instalment split per the schedule (2,000 principal, 120 interest), the Holm receipt for invoice 2291, the 35 fee and 12 interest. Bank 49,757 + deposit in transit 1,800 (JE-707) - outstanding cheque 1183 3,000 = 48,557; books 48,100 - 2,120 + 2,600 - 35 + 12 = 48,557."
+}

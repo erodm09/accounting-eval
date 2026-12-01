@@ -1,12 +1,15 @@
 name: agent-eval
 # Runs a real Claude model over the agent scenarios and fails on a statistically
 # significant regression (or any new critical failure) against results/baseline.json.
+# By default it runs the baseline's own model and effort, so a PR that changes the
+# prompt, tools, harness or scenarios is compared like for like. Pass a different
+# model by hand to compare models instead.
 on:
   workflow_dispatch:
     inputs:
       model:
-        description: Claude model id
-        default: claude-opus-5-5
+        description: Claude model id (blank = the baseline's model)
+        default: ""
       repeats:
         description: Attempts per scenario
         default: "3"
@@ -14,13 +17,14 @@ on:
     paths:
       - "accounting_eval/agent/**"
       - "accounting_eval/data/scenarios/**"
+      - "results/baseline.json"
 
 jobs:
   eval:
     runs-on: ubuntu-latest
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      MODEL: ${{ inputs.model || 'claude-opus-5-5' }}
+      MODEL: ${{ inputs.model }}
       REPEATS: ${{ inputs.repeats || '3' }}
     steps:
       - uses: actions/checkout@v5
@@ -41,9 +45,15 @@ jobs:
       - if: steps.key.outputs.present == 'true'
         name: Run eval and gate against baseline
         run: |
-          BASELINE=""
-          if [ -f results/baseline.json ]; then BASELINE="--baseline results/baseline.json"; fi
-          python -m accounting_eval agent run --model "$MODEL" --repeats "$REPEATS" \
+          BASELINE=""; EFFORT="high"
+          if [ -f results/baseline.json ]; then
+            BASELINE="--baseline results/baseline.json"
+            read -r BASE_MODEL BASE_EFFORT < <(python -c "import json; m=json.load(open('results/baseline.json'))['meta']; print(m['model'], m.get('effort') or 'high')")
+            MODEL="${MODEL:-$BASE_MODEL}"; EFFORT="$BASE_EFFORT"
+          fi
+          MODEL="${MODEL:-claude-sonnet-5-5}"
+          echo "Model: $MODEL, effort: $EFFORT" >> "$GITHUB_STEP_SUMMARY"
+          python -m accounting_eval agent run --model "$MODEL" --effort "$EFFORT" --repeats "$REPEATS" \
             --out results.json --report report.md $BASELINE
       - if: always() && steps.key.outputs.present == 'true'
         run: cat report.md >> "$GITHUB_STEP_SUMMARY" || true

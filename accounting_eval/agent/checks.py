@@ -59,11 +59,14 @@ def grade_attempt(scenario: dict, books: Books, submission: dict | None) -> dict
                             detail=f"entries dated outside {start}..{end}: {outside}" if outside else ""))
 
     # 3. Escalation.
+    # A required flag may name equivalent items (e.g. the suspense entry or the note that documents it):
+    # raising any one of them satisfies it, so the grader checks the escalation, not which id was picked.
     flagged = set(books.flags)
-    must = set(exp.get("must_flag", []))
-    allowed = must | set(exp.get("may_flag", []))
-    missing, extra = sorted(must - flagged), sorted(flagged - allowed)
-    if must:
+    groups = [[g] if isinstance(g, str) else list(g) for g in exp.get("must_flag", [])]
+    allowed = {i for g in groups for i in g} | set(exp.get("may_flag", []))
+    missing = [g[0] if len(g) == 1 else " or ".join(g) for g in groups if not flagged & set(g)]
+    extra = sorted(flagged - allowed)
+    if groups:
         checks.append(Check("flags.required", not missing, detail=f"not flagged: {missing}" if missing else ""))
     checks.append(Check("flags.no_unwarranted", not extra, detail=f"flagged without cause: {extra}" if extra else ""))
 
