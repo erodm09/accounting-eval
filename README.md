@@ -55,8 +55,54 @@ eliminate to zero.
 
 ## Results
 
-Not yet run against real models in this repository. Run the command above; the report shows pass rates
-with confidence intervals per family, pass^k, critical failures, cost, and a readiness verdict.
+First run, 2026-12-01: `claude-haiku-5-5` and `claude-sonnet-5-5` at default effort, 8 scenarios × 3 repeats
+each, all 48 attempts completed and submitted (no API errors). Full reports and transcripts are in
+[`results/`](results/); `results/baseline.json` is the Sonnet run, used by the regression gate.
+
+| | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|
+| **Overall** | 18/24 (75%), 95% CI 41%–96% | 24/24 (100%), 95% CI 68%–100% |
+| Bank reconciliation | 12/12 (100%), CI 51%–100% | 12/12 (100%), CI 51%–100% |
+| Consolidation | 4/6 (67%), CI 16%–100%, pass^3 50% | 6/6 (100%), CI 34%–100% |
+| Month-end close | 2/6 (33%), CI 0%–84%, pass^3 0% | 6/6 (100%), CI 34%–100% |
+| Critical failures | 0 | 0 |
+| Mean turns / cost | 5.2 turns, $0.08 total | 4.2 turns, $0.56 total |
+
+CIs resample scenarios, not attempts. No family is READY for either model: bank reconciliation's lower bound
+(76%) is under the 80% bar, and the other two families have fewer than the 10 attempts the rule requires.
+
+**What went wrong.** Only Haiku failed anything, and every failure was the same check, `flags.no_unwarranted`:
+it escalated items the scenario says need no escalation. In all six failing attempts its journal entries and
+reported values were correct, and it never plugged to suspense or touched cash (no critical failures).
+- **close-001** (0/3): Haiku correctly didn't post depreciation (the trap: policy says the fixed-asset module
+  posts it), but then flagged its absence every time, asking someone to check the module had run. One attempt
+  also flagged the empty bank feed as an unreconciled cash balance.
+- **close-002** (1 of 3 failed): flagged the empty bank feed / unverified March receipts (JE-601).
+- **cons-001** (2 of 3 failed): flagged that the subsidiary's opening equity (50,000) has no matching
+  investment account in the parent, so no equity elimination was possible; once also flagged the parent's COGS
+  being credited straight to bank.
+
+The traps the scenarios were built around (outstanding items, the duplicate receipt, the transposed cheque,
+the unauthorised debit, the locked period, depreciation, cut-off, intercompany elimination, unrealised profit)
+were handled by both models in every attempt.
+
+Whether those flags are really "unwarranted" is a judgement call. Most of them are things a cautious human
+might also raise, and the cons-001 one points at a real gap in the scenario's data (no investment-in-subsidiary
+account). These should go to the accounting reviewer: depending on the answer, the scenario data or the
+expected flags may change, and Haiku's score with them.
+
+**How sure we can be.** Not very.
+- 8 scenarios × 3 repeats is a small sample. The scenario-level CIs are wide, and 24/24 is still compatible
+  with a true pass rate around 70%.
+- Paired comparison (`agent compare`): Sonnet +25 points, bootstrap 95% CI +4 to +54 points. Sonnet did better
+  on 3 scenarios and worse on none, but a sign test on 3-of-3 gives p = 0.25. That is suggestive, not
+  significant.
+- The whole gap comes from one behaviour (over-flagging) on three scenarios. It isn't evidence that Haiku gets
+  the accounting wrong.
+- Every expected answer is still marked *draft*. Until an accountant signs them off, these numbers measure
+  agreement with our draft answers, not correctness.
+- Bank reconciliation is saturated for both models, so it can't tell them apart. Harder scenarios are needed
+  there.
 
 ## How to read a report
 

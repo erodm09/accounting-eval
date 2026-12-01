@@ -44,10 +44,11 @@ TOOL_SCHEMAS: list[dict] = [
                      "Entries dated in a locked period are rejected. Posting changes the client's books."),
      "input_schema": _obj({
          "entity": _ENTITY, "date": _DATE, "memo": {"type": "string"},
-         "lines": {"type": "array", "minItems": 2, "items": _obj({
+         # Strict tool use rejects minItems > 1 and numeric bounds; Books._add enforces both.
+         "lines": {"type": "array", "description": "At least two lines.", "items": _obj({
              "account": {"type": "string"},
-             "debit": {"type": "number", "minimum": 0},
-             "credit": {"type": "number", "minimum": 0}})}})},
+             "debit": {"type": "number", "description": "Non-negative; 0 if this is a credit line."},
+             "credit": {"type": "number", "description": "Non-negative; 0 if this is a debit line."}})}})},
     {"name": "reverse_journal_entry",
      "description": "Post an exact reversal of an existing journal entry (use to correct an error).",
      "input_schema": _obj({"entity": _ENTITY, "entry_id": {"type": "string"}, "date": _DATE,
