@@ -6,8 +6,8 @@ Evals for AI agents that do accounting work. An agent gets tools over a sandboxe
 (ledger, bank feed, source documents) and a task: reconcile the bank, close the month, consolidate a group.
 The grader then inspects **what the agent did to the books**, not what it says it did.
 
-"It looks right" is not a passing grade here. A result counts only if the ledger ends up in exactly the
-right state, the reported numbers are right, and the agent escalated what it should and nothing else.
+A plausible answer earns nothing. An attempt passes only if the ledger ends up in exactly the right state,
+the reported numbers are right, and the agent escalated what it should and nothing else.
 
 ```bash
 python -m accounting_eval agent selftest          # prove the grader can't be fooled (no API key needed)
